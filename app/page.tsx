@@ -1,5 +1,5 @@
-import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { Dashboard } from "@/components/dashboard/Dashboard";
 
 export default function Pagina() {
-  return <EncabezadoPagina titulo="Dashboard" />;
+  return <Dashboard />;
 }

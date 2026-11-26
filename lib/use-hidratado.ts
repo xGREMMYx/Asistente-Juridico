@@ -20,3 +20,11 @@ export function useHidratado(): boolean {
 export function useDatosListos(inicializado: boolean): boolean {
   return useHidratado() && inicializado;
 }
+
+let hoyCache: Date | null = null;
+const obtenerHoy = () => (hoyCache ??= new Date());
+
+/** Fecha actual solo en el navegador (null en prerender), estable durante la sesión de la página. */
+export function useHoy(): Date | null {
+  return useSyncExternalStore(suscribir, obtenerHoy, () => null);
+}

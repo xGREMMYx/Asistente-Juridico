@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CL" className={`${inter.variable} antialiased`}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh bg-fondo font-sans text-texto">
         <InicializadorDatos />
         <div className="flex min-h-dvh">
           <Sidebar />

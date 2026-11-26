@@ -18,18 +18,13 @@
   --font-sans: var(--font-inter), system-ui, Arial, sans-serif;
 }
 
+/*
+ * Colores de fondo/texto se aplican con clases en <body> (app/layout.tsx).
+ * No hay regla global para <a>: Tailwind deja los enlaces en "inherit" y los
+ * enlaces de contenido usan la clase text-enlace explícitamente.
+ */
 html {
   color-scheme: light;
-}
-
-body {
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  font-family: var(--font-sans);
-}
-
-a {
-  color: var(--color-enlace);
 }
 
 @media print {
