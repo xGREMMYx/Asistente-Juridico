@@ -6,6 +6,7 @@ import "./globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BarraInferior } from "@/components/layout/BarraInferior";
 import { InicializadorDatos } from "@/components/layout/InicializadorDatos";
+import { NavegacionSinConexion } from "@/components/pwa/NavegacionSinConexion";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-fondo font-sans text-texto">
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>
           <InicializadorDatos />
+          <NavegacionSinConexion />
           <div className="flex min-h-dvh">
             <Sidebar />
             <div className="min-w-0 flex-1">

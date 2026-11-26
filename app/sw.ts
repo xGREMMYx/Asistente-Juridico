@@ -12,6 +12,12 @@ declare const self: ServiceWorkerGlobalScope;
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
+  precacheOptions: {
+    cleanupOutdatedCaches: true,
+    // /causa?id=…, /actividad?id=…, /analizar?causa=… usan la misma página estática precacheada.
+    // Solo estos parámetros: ignorar todos haría que ?_rsc= recibiera HTML en vez del payload RSC.
+    ignoreURLParametersMatching: [/^id$/, /^causa$/, /^utm_/],
+  },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,

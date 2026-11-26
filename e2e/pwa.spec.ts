@@ -41,6 +41,7 @@ test("sin conexión los módulos siguen disponibles y el analizador usa la pauta
     )
     .toBe(true);
 
+  await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   // Carga directa de una página sin conexión (la sirve el service worker).
   await page.goto("/legislacion");
@@ -51,6 +52,10 @@ test("sin conexión los módulos siguen disponibles y el analizador usa la pauta
   const menu = page.getByRole("navigation", { name: "Principal" });
   await menu.getByRole("link", { name: "Causas", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Gestor de causas" })).toBeVisible();
+  // El detalle usa /causa?id=…: debe resolverse con la página precacheada /causa.
+  await page.getByRole("list", { name: "Causas" }).getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/causa\?id=/);
+  await expect(page.getByRole("region", { name: "Plazos" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await menu.getByRole("link", { name: "Analizador", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Analizador de casos" })).toBeVisible();
