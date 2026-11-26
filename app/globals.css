@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-marino: #17263e;
+  --color-marino-hover: #30435e;
+  --color-marino-claro: #637d9e;
+  --color-fondo: #f3f6fa;
+  --color-borde: #e0e6ef;
+  --color-campo: #ccd6e2;
+  --color-texto: #17263e;
+  --color-suave: #607188;
+  --color-chip: #eaf0f7;
+  --color-enlace: #245f9e;
+  --color-aviso: #fff6e5;
+  --color-aviso-borde: #c28c27;
+  --color-peligro: #b42318;
+  --color-peligro-fondo: #fdf1f0;
+  --font-sans: var(--font-inter), system-ui, Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+a {
+  color: var(--color-enlace);
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  main {
+    padding: 0 !important;
+  }
 }

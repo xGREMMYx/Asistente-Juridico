@@ -15,3 +15,8 @@ export function useHidratado(): boolean {
     () => false,
   );
 }
+
+/** true cuando el store está hidratado y los datos iniciales ya se prepararon. */
+export function useDatosListos(inicializado: boolean): boolean {
+  return useHidratado() && inicializado;
+}
