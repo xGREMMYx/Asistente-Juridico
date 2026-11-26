@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#17263e"/>
+  <g fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Poste y base -->
+    <path d="M256 150 V370"/>
+    <path d="M196 372 H316"/>
+    <!-- Brazo -->
+    <path d="M160 186 H352"/>
+    <circle cx="256" cy="150" r="14" fill="#ffffff" stroke="none"/>
+    <!-- Cuerdas -->
+    <path d="M160 186 L124 280 M160 186 L196 280"/>
+    <path d="M352 186 L316 280 M352 186 L388 280"/>
+    <!-- Platillos -->
+    <path d="M116 280 H204 A44 44 0 0 1 116 280 Z" fill="#ffffff"/>
+    <path d="M308 280 H396 A44 44 0 0 1 308 280 Z" fill="#ffffff"/>
+  </g>
+</svg>

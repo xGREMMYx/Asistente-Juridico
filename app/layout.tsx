@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
+import { SerwistProvider } from "@serwist/turbopack/react";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BarraInferior } from "@/components/layout/BarraInferior";
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
   title: { default: "LEX Chile · Panel jurídico", template: "%s · LEX Chile" },
   description: "Prototipo de panel de trabajo jurídico chileno: causas, plazos, análisis de casos y redacción.",
   applicationName: "LEX Chile",
+  appleWebApp: { capable: true, title: "LEX Chile", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -25,22 +29,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CL" className={`${inter.variable} antialiased`}>
       <body className="min-h-dvh bg-fondo font-sans text-texto">
-        <InicializadorDatos />
-        <div className="flex min-h-dvh">
-          <Sidebar />
-          <div className="min-w-0 flex-1">
-            <div className="no-imprimir flex items-center border-b border-borde bg-marino px-4 py-3 lg:hidden">
-              <Link href="/" className="text-[17px] font-semibold text-white no-underline">
-                ⚖ LEX Chile
-              </Link>
-              <span className="ml-2 text-xs text-[#aebed1]">Panel jurídico</span>
+        <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>
+          <InicializadorDatos />
+          <div className="flex min-h-dvh">
+            <Sidebar />
+            <div className="min-w-0 flex-1">
+              <div className="no-imprimir flex items-center border-b border-borde bg-marino px-4 py-3 lg:hidden">
+                <Link href="/" className="text-[17px] font-semibold text-white no-underline">
+                  ⚖ LEX Chile
+                </Link>
+                <span className="ml-2 text-xs text-[#aebed1]">Panel jurídico</span>
+              </div>
+              <main className="mx-auto w-full max-w-[1150px] px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pt-8 lg:pb-10">
+                {children}
+              </main>
             </div>
-            <main className="mx-auto w-full max-w-[1150px] px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pt-8 lg:pb-10">
-              {children}
-            </main>
           </div>
-        </div>
-        <BarraInferior />
+          <BarraInferior />
+        </SerwistProvider>
       </body>
     </html>
   );
