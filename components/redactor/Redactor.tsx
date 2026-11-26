@@ -34,13 +34,19 @@ export function Redactor() {
   const [peticion, setPeticion] = useState("");
   const [borrador, setBorrador] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState("");
+  const [idRegistro, setIdRegistro] = useState<string | null>(null);
+
+  /** El registro de actividad guarda el borrador tal como quedó editado. */
+  function guardarEdicion() {
+    if (idRegistro && borrador !== null) obtenerStore().getState().actualizarActividad(idRegistro, { contenido: borrador });
+  }
 
   function generar(e: FormEvent) {
     e.preventDefault();
     const texto = generarPlantilla({ tipo, tribunal, peticion });
     setBorrador(texto);
     setMensaje("");
-    obtenerStore()
+    const id = obtenerStore()
       .getState()
       .registrarActividad({
         tipo: "escrito",
@@ -49,9 +55,11 @@ export function Redactor() {
         titulo: `${tipo} · ${tribunal.trim() || "Sin tribunal"}`,
         contenido: texto,
       });
+    setIdRegistro(id);
   }
 
   async function copiar() {
+    guardarEdicion();
     try {
       await navigator.clipboard.writeText(borrador ?? "");
       setMensaje("Copiado al portapapeles.");
@@ -124,6 +132,7 @@ export function Redactor() {
               className={`${CLASE_CONTROL} min-h-[360px] resize-y font-mono text-[13px] leading-relaxed`}
               value={borrador}
               onChange={(e) => setBorrador(e.target.value)}
+              onBlur={guardarEdicion}
             />
           </Campo>
           <pre className="hidden font-serif text-[12pt] leading-relaxed whitespace-pre-wrap print:block">{borrador}</pre>
@@ -131,10 +140,19 @@ export function Redactor() {
             <Boton variante="secundario" onClick={copiar}>
               <Copy size={15} aria-hidden /> Copiar
             </Boton>
-            <Boton variante="secundario" onClick={() => descargarTexto(borrador)}>
+            <Boton variante="secundario" onClick={() => {
+                guardarEdicion();
+                descargarTexto(borrador);
+              }}>
               <Download size={15} aria-hidden /> Descargar TXT
             </Boton>
-            <Boton variante="secundario" onClick={() => window.print()}>
+            <Boton
+              variante="secundario"
+              onClick={() => {
+                guardarEdicion();
+                window.print();
+              }}
+            >
               <Printer size={15} aria-hidden /> Imprimir
             </Boton>
             <span role="status" className="text-xs text-suave">

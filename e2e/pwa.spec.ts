@@ -64,3 +64,8 @@ test("sin conexión los módulos siguen disponibles y el analizador usa la pauta
   await expect(page.getByText("Sin conexión; se muestra la pauta local.")).toBeVisible();
   await context.setOffline(false);
 });
+
+test("en iOS la barra de estado no tapa el contenido", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute("content", "default");
+});

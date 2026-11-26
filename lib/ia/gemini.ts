@@ -18,10 +18,14 @@ export async function generarInforme(
     const respuesta = await ai.models.generateContent({
       model: o.model,
       contents: p.contents,
-      config: { systemInstruction: p.systemInstruction, maxOutputTokens: 2048, temperature: 0.2 },
+      // Margen amplio: en modelos con razonamiento los tokens de "thinking" cuentan contra este límite.
+      config: { systemInstruction: p.systemInstruction, maxOutputTokens: 8192, temperature: 0.2 },
     });
     const texto = respuesta.text?.trim();
     if (!texto) throw new Error("Respuesta vacía de Gemini");
+    if (respuesta.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+      return `${texto}\n\n(Respuesta truncada por longitud: revisa el caso con más detalle o vuelve a intentarlo.)`;
+    }
     return texto;
   } catch (e) {
     if (typeof e === "object" && e !== null && "status" in e && (e as { status: unknown }).status === 429) {

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: { default: "LEX Chile · Panel jurídico", template: "%s · LEX Chile" },
   description: "Prototipo de panel de trabajo jurídico chileno: causas, plazos, análisis de casos y redacción.",
   applicationName: "LEX Chile",
-  appleWebApp: { capable: true, title: "LEX Chile", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "LEX Chile", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };

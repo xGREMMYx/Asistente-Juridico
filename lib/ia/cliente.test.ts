@@ -36,4 +36,10 @@ describe("solicitarAnalisis", () => {
     expect(MENSAJE_FALLBACK.cuota).toBe("Cuota de IA de la demo agotada; se muestra la pauta local.");
     expect(Object.keys(MENSAJE_FALLBACK).sort()).toEqual(["cuota", "invalido", "limite", "proveedor", "red", "sin_clave"]);
   });
+
+  it("corta la espera con un timeout y lo trata como fallo del proveedor", async () => {
+    const f = vi.fn().mockRejectedValue(new DOMException("timeout", "TimeoutError"));
+    await expect(solicitarAnalisis("Civil", HECHOS, f)).resolves.toEqual({ ok: false, motivo: "proveedor" });
+    expect(f.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
 });

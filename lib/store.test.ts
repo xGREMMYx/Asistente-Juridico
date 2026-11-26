@@ -128,4 +128,31 @@ describe("store LEX", () => {
     expect(Array.isArray(s.getState().causas)).toBe(true);
     expect(s.getState().causas.length).toBeGreaterThan(0);
   });
+
+  it("descarta un estado guardado con elementos corruptos dentro de las listas", () => {
+    for (const causas of [[{ id: "x", caratula: "a", estado: "activa", materia: "Civil" }], [null], ["texto"]]) {
+      const base = new MemoriaStorage();
+      base.setItem("lex:v1", JSON.stringify({ state: { causas, actividad: [], ejemploIntacto: false, inicializado: true }, version: 1 }));
+      const s = nuevoStore(base);
+      s.getState().prepararAlCargar(hoy);
+      expect(s.getState().causas.every((c) => Array.isArray(c.plazos) && Array.isArray(c.audiencias))).toBe(true);
+      expect(s.getState().causas.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("descarta actividades guardadas sin contenido", () => {
+    const base = new MemoriaStorage();
+    base.setItem("lex:v1", JSON.stringify({ state: { causas: [], actividad: [{ id: "a" }], ejemploIntacto: false, inicializado: true }, version: 1 }));
+    const s = nuevoStore(base);
+    s.getState().prepararAlCargar(hoy);
+    expect(s.getState().actividad.every((a) => typeof a.contenido === "string")).toBe(true);
+  });
+
+  it("actualiza el contenido de una actividad ya registrada", () => {
+    const s = nuevoStore();
+    s.getState().borrarTodo();
+    const id = s.getState().registrarActividad({ tipo: "escrito", materia: "Civil", titulo: "t", contenido: "original" });
+    s.getState().actualizarActividad(id, { contenido: "editado" });
+    expect(s.getState().actividad[0].contenido).toBe("editado");
+  });
 });

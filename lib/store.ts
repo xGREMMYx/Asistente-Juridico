@@ -1,7 +1,7 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
-import type { Actividad, Audiencia, Causa, NuevaCausa } from "@/lib/types";
+import { ESTADOS, MATERIAS, type Actividad, type Audiencia, type Causa, type NuevaCausa } from "@/lib/types";
 import { crearEjemplo } from "@/lib/ejemplo";
 import { aFechaHoraISO } from "@/lib/fechas";
 import { almacenamientoSeguro } from "@/lib/almacenamiento-seguro";
@@ -27,6 +27,7 @@ export interface LexState extends DatosLex {
   agregarAudiencia(causaId: string, a: Omit<Audiencia, "id">): void;
   eliminarAudiencia(causaId: string, audienciaId: string): void;
   registrarActividad(a: Omit<Actividad, "id" | "fecha">): string;
+  actualizarActividad(id: string, c: Pick<Actividad, "contenido">): void;
   restaurarEjemplo(hoy: Date): void;
   borrarTodo(): void;
 }
@@ -39,14 +40,48 @@ function nuevoId(): string {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function esDatosValidos(x: unknown): x is DatosLex {
-  if (!x || typeof x !== "object") return false;
-  const d = x as Record<string, unknown>;
+const esObjeto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
+const esTexto = (x: unknown): x is string => typeof x === "string";
+
+function esCausaValida(x: unknown): boolean {
+  if (!esObjeto(x)) return false;
   return (
-    Array.isArray(d.causas) &&
-    Array.isArray(d.actividad) &&
-    typeof d.ejemploIntacto === "boolean" &&
-    typeof d.inicializado === "boolean"
+    esTexto(x.id) &&
+    esTexto(x.caratula) &&
+    esTexto(x.tribunal) &&
+    esTexto(x.cliente) &&
+    esTexto(x.fechaIngreso) &&
+    (MATERIAS as readonly unknown[]).includes(x.materia) &&
+    (ESTADOS as readonly unknown[]).includes(x.estado) &&
+    Array.isArray(x.plazos) &&
+    x.plazos.every((p) => esObjeto(p) && esTexto(p.id) && esTexto(p.descripcion) && esTexto(p.vence) && typeof p.cumplido === "boolean") &&
+    Array.isArray(x.audiencias) &&
+    x.audiencias.every((a) => esObjeto(a) && esTexto(a.id) && esTexto(a.tipo) && esTexto(a.fecha))
+  );
+}
+
+function esActividadValida(x: unknown): boolean {
+  return (
+    esObjeto(x) &&
+    esTexto(x.id) &&
+    esTexto(x.titulo) &&
+    esTexto(x.fecha) &&
+    esTexto(x.contenido) &&
+    (x.tipo === "analisis" || x.tipo === "escrito") &&
+    (MATERIAS as readonly unknown[]).includes(x.materia)
+  );
+}
+
+/** Valida forma completa, incluidos los elementos: un dato corrupto no debe romper la app. */
+function esDatosValidos(x: unknown): x is DatosLex {
+  if (!esObjeto(x)) return false;
+  return (
+    Array.isArray(x.causas) &&
+    x.causas.every(esCausaValida) &&
+    Array.isArray(x.actividad) &&
+    x.actividad.every(esActividadValida) &&
+    typeof x.ejemploIntacto === "boolean" &&
+    typeof x.inicializado === "boolean"
   );
 }
 
@@ -113,6 +148,9 @@ export function crearLexStore(storage: StateStorage): StoreApi<LexState> {
               inicializado: true,
             }));
             return id;
+          },
+          actualizarActividad(id, cambios) {
+            set((s) => ({ actividad: s.actividad.map((a) => (a.id === id ? { ...a, ...cambios } : a)), ejemploIntacto: false }));
           },
           restaurarEjemplo(hoy) {
             cargarEjemplo(hoy);

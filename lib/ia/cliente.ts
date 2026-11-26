@@ -13,6 +13,7 @@ export const MENSAJE_FALLBACK: Record<MotivoFallback, string> = {
 };
 
 const MOTIVOS = new Set(Object.keys(MENSAJE_FALLBACK));
+const TIEMPO_MAXIMO_MS = 45_000;
 
 export async function solicitarAnalisis(materia: Materia, hechos: string, f: typeof fetch = fetch): Promise<ResultadoSolicitud> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, motivo: "red" };
@@ -23,8 +24,11 @@ export async function solicitarAnalisis(materia: Materia, hechos: string, f: typ
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ materia, hechos }),
+      signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
     });
-  } catch {
+  } catch (e) {
+    // Un proveedor colgado no debe dejar el indicador de carga indefinidamente.
+    if (e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError")) return { ok: false, motivo: "proveedor" };
     return { ok: false, motivo: "red" };
   }
 

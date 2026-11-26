@@ -32,4 +32,17 @@ describe("generarInforme", () => {
     generateContent.mockResolvedValue({ text: "" });
     await expect(generarInforme(prompt, opciones)).rejects.toThrow("vacía");
   });
+
+  it("deja margen de salida para modelos con razonamiento", async () => {
+    generateContent.mockResolvedValue({ text: "ok" });
+    await generarInforme(prompt, opciones);
+    expect(generateContent.mock.calls[0][0].config.maxOutputTokens).toBeGreaterThanOrEqual(8192);
+  });
+
+  it("avisa cuando la respuesta se cortó por el límite de tokens", async () => {
+    generateContent.mockResolvedValue({ text: "informe parcial", candidates: [{ finishReason: "MAX_TOKENS" }] });
+    const texto = await generarInforme(prompt, opciones);
+    expect(texto).toContain("informe parcial");
+    expect(texto).toContain("(Respuesta truncada");
+  });
 });

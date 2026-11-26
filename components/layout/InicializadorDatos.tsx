@@ -2,11 +2,16 @@
 
 import { useEffect } from "react";
 import { obtenerStore } from "@/lib/store";
+import { useHoy } from "@/lib/use-hidratado";
 
-/** Carga (o refresca) los datos de ejemplo una vez en el navegador. */
+/**
+ * Carga (o refresca) los datos de ejemplo en el navegador, y de nuevo si la app
+ * se reanuda otro día, para que los plazos de ejemplo sigan vigentes.
+ */
 export function InicializadorDatos() {
+  const hoy = useHoy();
   useEffect(() => {
-    obtenerStore().getState().prepararAlCargar(new Date());
-  }, []);
+    if (hoy) obtenerStore().getState().prepararAlCargar(hoy);
+  }, [hoy]);
   return null;
 }

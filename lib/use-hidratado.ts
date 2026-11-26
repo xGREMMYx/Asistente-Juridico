@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { crearRelojDiario } from "@/lib/reloj-diario";
 
 const suscribir = () => () => {};
 
@@ -21,10 +22,27 @@ export function useDatosListos(inicializado: boolean): boolean {
   return useHidratado() && inicializado;
 }
 
-let hoyCache: Date | null = null;
-const obtenerHoy = () => (hoyCache ??= new Date());
+const reloj = crearRelojDiario();
 
-/** Fecha actual solo en el navegador (null en prerender), estable durante la sesión de la página. */
+/**
+ * Re-evalúa "hoy" al volver a la app (una PWA se reanuda sin recargar), al enfocar
+ * y cada minuto; el snapshot solo cambia cuando cambia el día local.
+ */
+function suscribirDia(avisar: () => void) {
+  const alVolver = () => {
+    if (document.visibilityState === "visible") avisar();
+  };
+  document.addEventListener("visibilitychange", alVolver);
+  window.addEventListener("focus", avisar);
+  const intervalo = window.setInterval(avisar, 60_000);
+  return () => {
+    document.removeEventListener("visibilitychange", alVolver);
+    window.removeEventListener("focus", avisar);
+    window.clearInterval(intervalo);
+  };
+}
+
+/** Fecha actual solo en el navegador (null en prerender); cambia al pasar al día siguiente. */
 export function useHoy(): Date | null {
-  return useSyncExternalStore(suscribir, obtenerHoy, () => null);
+  return useSyncExternalStore(suscribirDia, reloj.obtener, () => null);
 }

@@ -43,3 +43,16 @@ test("jurisprudencia enlaza a las fuentes oficiales", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Poder Judicial de Chile/ })).toHaveAttribute("href", "https://www.pjud.cl/");
   await expect(page.getByRole("link", { name: /Biblioteca del Congreso Nacional/ })).toHaveAttribute("href", "https://www.bcn.cl/leychile/");
 });
+
+test("el registro del escrito guarda las ediciones del borrador", async ({ page }) => {
+  await page.goto("/redactar");
+  await page.getByLabel("Tribunal").fill("Juzgado Civil de Prueba");
+  await page.getByRole("button", { name: "Generar plantilla" }).click();
+  const borrador = page.getByLabel("Borrador editable");
+  await borrador.press("End");
+  await borrador.pressSequentially(" EDICION GUARDADA");
+  await borrador.blur();
+  await page.goto("/");
+  await page.getByRole("region", { name: "Actividad reciente" }).getByRole("link").first().click();
+  await expect(page.getByText("EDICION GUARDADA")).toBeVisible();
+});
