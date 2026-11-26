@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LEX Chile · Panel jurídico
 
-## Getting Started
+Prototipo de portafolio: un panel de trabajo para abogados chilenos, instalable como app (PWA) y responsivo. Reconstruye el prototipo [LEX Chile IA](https://lex-chile-ia.pages.dev/) con Next.js y Tailwind, y reemplaza su inicio por un **dashboard con estadísticas**.
 
-First, run the development server:
+> **Datos ficticios.** Todo se guarda solo en el navegador (`localStorage`). La primera vez se cargan causas de ejemplo. No ingreses información real ni confidencial.
+
+## Módulos
+
+| Módulo | Qué hace |
+|---|---|
+| **Dashboard** (`/`) | Causas activas, plazos en 7 días, audiencias en 14 días, actividad del mes, próximos vencimientos, causas por materia y estado, actividad semanal |
+| **Causas** (`/causas`) | Expedientes con búsqueda, filtros, plazos (marcar cumplidos) y audiencias |
+| **Analizador** (`/analizar`) | Análisis con **Gemini** que cita solo artículos de una lista oficial; si no hay IA disponible, muestra la pauta local |
+| **Redactor** (`/redactar`) | Plantilla editable de escritos; copiar, descargar TXT o imprimir/PDF |
+| **Legislación**, **Asistente procesal**, **Jurisprudencia** | Enlaces oficiales a BCN/PJUD y rutas procesales orientativas |
+
+Los análisis y escritos se guardan (últimos 50) y se pueden reabrir desde el dashboard o desde la causa.
+
+## Requisitos
+
+- Node.js 20 o superior (probado con Node 24)
+- npm
+
+## Uso local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000 (el service worker está desactivado en desarrollo)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Para probar la PWA (instalación y modo sin conexión) usa el build de producción:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start          # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Variables de entorno
 
-## Learn More
+Copia `.env.example` a `.env.local`:
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `GEMINI_API_KEY` | No | Clave de la API de Gemini ([Google AI Studio](https://aistudio.google.com/apikey)). Sin ella la app funciona igual y usa la pauta local. |
+| `GEMINI_MODEL` | No | Modelo a usar. Por defecto `gemini-3.8-flash`. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Pruebas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test           # Vitest: lógica (fechas, estadísticas, store, API, prompt)
+npm run e2e        # Playwright: construye la app y prueba los flujos (incluye modo sin conexión)
+npm run lint
+```
 
-## Deploy on Vercel
+La primera vez, instala el navegador de Playwright: `npx playwright install chromium`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Publicar en Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Sube el repositorio a GitHub.
+2. En [vercel.com/new](https://vercel.com/new), importa el repositorio. Vercel detecta Next.js solo; no cambies los comandos.
+3. En **Environment Variables** agrega `GEMINI_API_KEY` (y opcionalmente `GEMINI_MODEL`).
+4. Pulsa **Deploy**. La PWA requiere HTTPS, que Vercel entrega por defecto.
+
+> ⚠️ **Costo de la IA en la demo pública.** Usa una clave de Gemini del **plan gratuito, sin facturación habilitada** en ese proyecto de Google. Así nadie puede generarte cobros: si se agota la cuota, la app pasa sola a la pauta local con el aviso «Cuota de IA de la demo agotada». El límite de 5 análisis por hora por IP es *best-effort*: en Vercel cada instancia lleva su propia cuenta. Ten en cuenta que en el plan gratuito Google puede usar lo enviado para mejorar sus productos; por eso la demo trabaja solo con datos ficticios.
+
+## Instalar la app
+
+- **Android (Chrome):** abre el sitio y toca **Instalar app** (en el menú «Más») o el aviso de instalación del navegador.
+- **iPhone/iPad (Safari):** toca **Compartir → Agregar a inicio**. La app muestra estas instrucciones en el botón «Instalar app».
+- **Escritorio (Chrome/Edge):** botón **Instalar app** en la barra lateral o el ícono de instalación de la barra de direcciones.
+
+Sin conexión, los módulos siguen disponibles; el análisis con IA muestra la pauta local.
+
+## Estructura
+
+```
+app/                 rutas (todas estáticas) + api/analyze + manifest + service worker (sw.ts)
+components/          UI por módulo (dashboard, causas, analisis, redactor, consulta, pwa, ui)
+lib/                 lógica pura y testeada: fechas, estadísticas, store, datos de ejemplo, IA
+lib/data/            contenido legal copiado del prototipo original
+docs/                diseño, plan de implementación y HTML de referencia del original
+scripts/             generar-iconos.mjs (PNG de la PWA desde public/icons/icono.svg)
+```
+
+## Aviso
+
+Prototipo con fines demostrativos. No constituye asesoría legal: verifica siempre la vigencia y pertinencia de cada norma en las fuentes oficiales.
