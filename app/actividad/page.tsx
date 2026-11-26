@@ -1,5 +1,13 @@
-import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { Suspense } from "react";
+import { Esqueleto } from "@/components/ui/Esqueleto";
+import { VisorActividad } from "@/components/actividad/VisorActividad";
+
+export const metadata = { title: "Registro de actividad" };
 
 export default function Pagina() {
-  return <EncabezadoPagina titulo="Registro de actividad" />;
+  return (
+    <Suspense fallback={<Esqueleto filas={2} />}>
+      <VisorActividad />
+    </Suspense>
+  );
 }
