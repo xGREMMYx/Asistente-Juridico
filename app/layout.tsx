@@ -6,13 +6,14 @@ import "./globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BarraInferior } from "@/components/layout/BarraInferior";
 import { InicializadorDatos } from "@/components/layout/InicializadorDatos";
+import { ControladorSesion } from "@/components/layout/ControladorSesion";
 import { NavegacionSinConexion } from "@/components/pwa/NavegacionSinConexion";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "LEX Chile · Panel jurídico", template: "%s · LEX Chile" },
-  description: "Prototipo de panel de trabajo jurídico chileno: causas, plazos, análisis de casos y redacción.",
+  description: "Panel de trabajo para abogados en Chile: causas, plazos, análisis de casos y redacción.",
   applicationName: "LEX Chile",
   appleWebApp: { capable: true, title: "LEX Chile", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-fondo font-sans text-texto">
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>
           <InicializadorDatos />
+          <ControladorSesion />
           <NavegacionSinConexion />
           <div className="flex min-h-dvh">
             <Sidebar />

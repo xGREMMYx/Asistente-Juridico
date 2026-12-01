@@ -33,8 +33,24 @@ describe("solicitarAnalisis", () => {
 
   it("tiene un mensaje para cada motivo", () => {
     expect(MENSAJE_FALLBACK.sin_clave).toBe("IA no configurada en esta demo; se muestra la pauta local.");
-    expect(MENSAJE_FALLBACK.cuota).toBe("Cuota de IA de la demo agotada; se muestra la pauta local.");
-    expect(Object.keys(MENSAJE_FALLBACK).sort()).toEqual(["cuota", "invalido", "limite", "proveedor", "red", "sin_clave"]);
+    expect(Object.keys(MENSAJE_FALLBACK).sort()).toEqual([
+      "cuota",
+      "cuota_usuario",
+      "invalido",
+      "limite",
+      "proveedor",
+      "red",
+      "sin_clave",
+      "sin_sesion",
+    ]);
+  });
+
+  it("envía el token de la sesión si existe", async () => {
+    const f = vi.fn().mockResolvedValue(respuesta(429, { fallback: true, motivo: "cuota_usuario" }));
+    await expect(solicitarAnalisis("Civil", HECHOS, f, async () => "tok")).resolves.toEqual({ ok: false, motivo: "cuota_usuario" });
+    expect(f.mock.calls[0][1].headers).toMatchObject({ authorization: "Bearer tok" });
+    await solicitarAnalisis("Civil", HECHOS, f, async () => null);
+    expect(f.mock.calls[1][1].headers).not.toHaveProperty("authorization");
   });
 
   it("corta la espera con un timeout y lo trata como fallo del proveedor", async () => {

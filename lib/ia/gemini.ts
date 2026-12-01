@@ -1,16 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
+import { AVISO_TRUNCADO, ErrorCuota, type PromptInforme } from "@/lib/ia/proveedor";
+
+export { ErrorCuota };
 
 export const MODELO_POR_DEFECTO = "gemini-3.8-flash";
 
-export class ErrorCuota extends Error {
-  constructor(mensaje = "Cuota de Gemini agotada") {
-    super(mensaje);
-    this.name = "ErrorCuota";
-  }
-}
-
 export async function generarInforme(
-  p: { systemInstruction: string; contents: string },
+  p: PromptInforme,
   o: { apiKey: string; model: string },
 ): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: o.apiKey });
@@ -24,7 +20,7 @@ export async function generarInforme(
     const texto = respuesta.text?.trim();
     if (!texto) throw new Error("Respuesta vacía de Gemini");
     if (respuesta.candidates?.[0]?.finishReason === "MAX_TOKENS") {
-      return `${texto}\n\n(Respuesta truncada por longitud: revisa el caso con más detalle o vuelve a intentarlo.)`;
+      return `${texto}${AVISO_TRUNCADO}`;
     }
     return texto;
   } catch (e) {

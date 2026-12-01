@@ -1,4 +1,4 @@
-export type MotivoFallback = "sin_clave" | "cuota" | "limite" | "proveedor" | "red" | "invalido";
+export type MotivoFallback = "sin_clave" | "cuota" | "limite" | "proveedor" | "red" | "invalido" | "sin_sesion" | "cuota_usuario";
 
 export interface FuenteAnalisis {
   title: string;

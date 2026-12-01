@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { crearLexStore } from "@/lib/store";
+import {
+  CLAVE_SESION,
+  claveCuenta,
+  crearLexStore,
+  datosDemoImportables,
+  entrarCuenta,
+  salirCuenta,
+} from "@/lib/store";
 import { almacenamientoSeguro } from "@/lib/almacenamiento-seguro";
 import { MemoriaStorage } from "@/lib/test/memoria-storage";
 import { diasHasta, sumarDias } from "@/lib/fechas";
@@ -154,5 +161,103 @@ describe("store LEX", () => {
     const id = s.getState().registrarActividad({ tipo: "escrito", materia: "Civil", titulo: "t", contenido: "original" });
     s.getState().actualizarActividad(id, { contenido: "editado" });
     expect(s.getState().actividad[0].contenido).toBe("editado");
+  });
+});
+
+describe("store LEX · modo cuenta", () => {
+  function conCuenta(base = new MemoriaStorage()) {
+    const storage = almacenamientoSeguro(base);
+    const s = crearLexStore(storage);
+    s.getState().prepararAlCargar(hoy);
+    entrarCuenta(s, storage, "u1");
+    return { s, storage, base };
+  }
+
+  it("al entrar parte vacía, sin mezclar los datos de la demo", () => {
+    const { s } = conCuenta();
+    expect(s.getState().modo).toBe("cuenta");
+    expect(s.getState().causas).toHaveLength(0);
+    expect(s.getState().inicializado).toBe(true);
+  });
+
+  it("no toca la demo guardada al entrar", () => {
+    const { base } = conCuenta();
+    const demo = JSON.parse(base.getItem("lex:v1")!).state;
+    expect(demo.causas.length).toBeGreaterThan(0);
+    expect(base.getItem(CLAVE_SESION)).toBe("u1");
+  });
+
+  it("encola cada cambio y fusiona los del mismo registro", () => {
+    const { s } = conCuenta();
+    const id = s.getState().crearCausa(nueva);
+    s.getState().agregarPlazo(id, { descripcion: "Contestar", vence: "2026-11-29" });
+    const aid = s.getState().registrarActividad({ tipo: "escrito", materia: "Civil", titulo: "t", contenido: "x" });
+    const p = s.getState().pendientes;
+    expect(Object.keys(p).sort()).toEqual([`actividad:${aid}`, `causas:${id}`]);
+    s.getState().eliminarCausa(id);
+    expect(s.getState().pendientes[`causas:${id}`].op).toBe("delete");
+  });
+
+  it("confirmar no borra un cambio hecho mientras se enviaba", () => {
+    const { s } = conCuenta();
+    const id = s.getState().crearCausa(nueva);
+    const enviado = s.getState().pendientes[`causas:${id}`];
+    s.getState().actualizarCausa(id, { estado: "terminada" });
+    s.getState().confirmarPendientes([enviado]);
+    expect(s.getState().pendientes[`causas:${id}`]).toBeDefined();
+    s.getState().confirmarPendientes([s.getState().pendientes[`causas:${id}`]]);
+    expect(s.getState().pendientes).toEqual({});
+  });
+
+  it("no reemplaza con datos del servidor si hay cambios sin enviar", () => {
+    const { s } = conCuenta();
+    s.getState().crearCausa(nueva);
+    expect(s.getState().reemplazarDesdeServidor({ causas: [], actividad: [] })).toBe(false);
+    expect(s.getState().causas).toHaveLength(1);
+  });
+
+  it("ignora el ejemplo y el borrado total (son de la demo)", () => {
+    const { s } = conCuenta();
+    s.getState().crearCausa(nueva);
+    s.getState().restaurarEjemplo(hoy);
+    s.getState().borrarTodo();
+    s.getState().prepararAlCargar(hoy);
+    expect(s.getState().causas).toHaveLength(1);
+  });
+
+  it("reabre la caché de la cuenta, con su cola, en una nueva instancia", () => {
+    const { s, base } = conCuenta();
+    const id = s.getState().crearCausa(nueva);
+    const s2 = crearLexStore(almacenamientoSeguro(base), "u1");
+    expect(s2.getState().modo).toBe("cuenta");
+    expect(s2.getState().causas[0].id).toBe(id);
+    expect(s2.getState().pendientes[`causas:${id}`]).toBeDefined();
+  });
+
+  it("al salir borra la caché de la cuenta y vuelve a la demo", () => {
+    const { s, storage, base } = conCuenta();
+    s.getState().crearCausa(nueva);
+    salirCuenta(s, storage);
+    expect(base.getItem(claveCuenta("u1"))).toBeNull();
+    expect(base.getItem(CLAVE_SESION)).toBeNull();
+    expect(s.getState().modo).toBe("demo");
+    expect(s.getState().causas.some((c) => c.caratula === "Pérez con Soto")).toBe(false);
+    expect(s.getState().causas.length).toBeGreaterThan(0);
+  });
+
+  it("ofrece importar solo datos propios de la demo", () => {
+    const base = new MemoriaStorage();
+    const storage = almacenamientoSeguro(base);
+    const demo = crearLexStore(storage);
+    demo.getState().prepararAlCargar(hoy);
+    expect(datosDemoImportables(storage)).toBeNull();
+    demo.getState().crearCausa(nueva);
+    const importables = datosDemoImportables(storage);
+    expect(importables?.causas.some((c) => c.caratula === "Pérez con Soto")).toBe(true);
+
+    entrarCuenta(demo, storage, "u1");
+    demo.getState().importarDatos(importables!);
+    expect(demo.getState().causas.length).toBe(importables!.causas.length);
+    expect(Object.keys(demo.getState().pendientes)).toHaveLength(importables!.causas.length + importables!.actividad.length);
   });
 });

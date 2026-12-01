@@ -11,8 +11,10 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@google/genai": "^3.6.1",
     "@serwist/turbopack": "^9.6.0",
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.81.0",
     "next": "16.4.6",
     "react": "19.3.0",

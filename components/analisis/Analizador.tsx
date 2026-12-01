@@ -15,6 +15,8 @@ import { MENSAJE_FALLBACK, solicitarAnalisis } from "@/lib/ia/cliente";
 import { MAX_HECHOS, MIN_HECHOS } from "@/lib/ia/esquema";
 import type { FuenteAnalisis, MotivoFallback } from "@/lib/ia/tipos";
 import { MATERIAS, type Materia } from "@/lib/types";
+import { supabaseConfigurado } from "@/lib/supabase/cliente";
+import { useModo } from "@/lib/sesion";
 
 type Resultado =
   | { tipo: "ia"; answer: string; sources: FuenteAnalisis[] }
@@ -33,6 +35,7 @@ export function Analizador() {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const enCuenta = useModo() === "cuenta";
 
   function registrar(r: Resultado) {
     setResultado(r);
@@ -65,6 +68,11 @@ export function Analizador() {
   async function analizarConIA(e: FormEvent) {
     e.preventDefault();
     if (!validar()) return;
+    // Con cuentas habilitadas, la IA es solo para usuarios registrados: la demo usa la pauta local.
+    if (supabaseConfigurado && obtenerStore().getState().modo !== "cuenta") {
+      registrar({ tipo: "local", informe: analizarLocal(materia, hechos), motivo: "sin_sesion" });
+      return;
+    }
     setCargando(true);
     setResultado(null);
     const r = await solicitarAnalisis(materia, hechos.trim());
@@ -81,7 +89,9 @@ export function Analizador() {
     <div className="space-y-4">
       <Tarjeta titulo="Consulta profesional de un caso" className="no-imprimir">
         <p className="mb-4 text-sm text-suave">
-          Ingresa los hechos sin datos personales sensibles. El resultado será una pauta general de demostración, no un dictamen automático.
+          {enCuenta
+            ? "Describe los hechos relevantes, evitando datos personales innecesarios (nombres, RUT). El resultado es una pauta preliminar de trabajo, no un dictamen."
+            : "Ingresa los hechos sin datos personales sensibles. El resultado será una pauta general de demostración, no un dictamen automático."}
         </p>
         <form onSubmit={analizarConIA} className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Materia">
@@ -114,7 +124,7 @@ export function Analizador() {
             className="sm:col-span-2"
             ayuda={
               <span className="flex justify-between gap-2">
-                <span>No introduzcas datos confidenciales en esta prueba.</span>
+                <span>{enCuenta ? "Evita nombres y RUT: no son necesarios para el análisis." : "No introduzcas datos confidenciales en esta prueba."}</span>
                 <span className={hechos.length > MAX_HECHOS ? "text-peligro" : ""}>
                   {hechos.length}/{MAX_HECHOS}
                 </span>
