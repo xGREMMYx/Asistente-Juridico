@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { Logo } from "@/components/layout/Logo";
 import { BarraInferior } from "@/components/layout/BarraInferior";
 import { InicializadorDatos } from "@/components/layout/InicializadorDatos";
 import { ControladorSesion } from "@/components/layout/ControladorSesion";
@@ -35,12 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <InicializadorDatos />
           <ControladorSesion />
           <NavegacionSinConexion />
-          <div className="flex min-h-dvh">
+          <div className="min-h-dvh">
             <Sidebar />
-            <div className="min-w-0 flex-1">
+            {/* El panel lateral es fixed: el contenido se desplaza su ancho (248px) desde lg. */}
+            <div className="min-w-0 lg:pl-[248px] print:pl-0">
               <div className="no-imprimir flex items-center border-b border-borde bg-marino px-4 py-3 lg:hidden">
-                <Link href="/" className="text-[17px] font-semibold text-white no-underline">
-                  ⚖ LEX Chile
+                <Link href="/" className="no-underline">
+                  <Logo tamano="chico" />
                 </Link>
                 <span className="ml-2 text-xs text-[#aebed1]">Panel jurídico</span>
               </div>

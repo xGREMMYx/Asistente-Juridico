@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "cifrado:generar-clave": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64'))\"",
+    "cifrado:migrar": "node scripts/cifrado/ejecutar.mjs cifrar-existentes",
+    "cifrado:reenvolver": "node scripts/cifrado/ejecutar.mjs reenvolver-claves"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

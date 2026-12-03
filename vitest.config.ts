@@ -8,7 +8,7 @@ process.env.TZ = "America/Santiago";
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
   test: {
-    include: ["lib/**/*.test.ts", "app/**/*.test.ts"],
+    include: ["lib/**/*.test.ts", "app/**/*.test.ts", "scripts/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**"],
     environment: "node",
   },

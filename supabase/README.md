@@ -24,6 +24,13 @@ En **SQL Editor**, pega y ejecuta `migrations/0001_esquema.sql`. Crea:
 
 Todas las tablas tienen RLS: cada usuario solo ve y modifica sus propias filas.
 
+Después ejecuta `migrations/0002_cifrado.sql` (cifrado de datos de clientes) y, solo si ya había datos guardados, sigue los pasos de [docs/cifrado.md](../docs/cifrado.md#activar-el-cifrado-en-una-instalación-con-datos) antes de `0003_validar_cifrado.sql`. En una instalación nueva, ejecuta 0002 y 0003 seguidas.
+
+| Objeto (0002) | Para qué |
+|---|---|
+| `claves_usuario` | Clave de datos de cada usuario, guardada solo envuelta por la clave maestra. El usuario puede leerla y crearla una vez; no modificarla ni borrarla |
+| Restricciones `*_cifrad*` | Rechazan cualquier escritura en claro en las columnas sensibles (deben empezar por `lx1.`) |
+
 > Con la CLI de Supabase también puedes usar `supabase link` y `supabase db push`.
 
 ## 3. Autenticación
@@ -39,4 +46,4 @@ En **Authentication → Providers → Email** deja activada la confirmación de 
 
 1. Crea dos cuentas (A y B) en navegadores distintos.
 2. Con A, crea una causa.
-3. Con B, confirma que no aparece. En **Table Editor → causas** verás la fila con el `user_id` de A.
+3. Con B, confirma que no aparece. En **Table Editor → causas** verás la fila con el `user_id` de A, y la carátula y el cliente como texto cifrado (`lx1.…`).

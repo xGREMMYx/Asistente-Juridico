@@ -65,7 +65,10 @@ export default function Pagina() {
         <h2>7. Seguridad</h2>
         <p>
           Usamos conexiones cifradas (HTTPS), aislamiento de datos por usuario a nivel de base de datos y cifrado en reposo del
-          proveedor. Al cerrar sesión, se borra la copia local de tus datos en ese dispositivo.
+          proveedor. Además, antes de guardarlos, nuestro servidor cifra con AES-256 los datos que identifican a tus clientes y
+          describen sus casos (carátula, rol, cliente, notas, plazos, audiencias, y el título y contenido de análisis y escritos), con
+          una clave distinta para cada cuenta. Al eliminar tu cuenta se destruye esa clave. Al cerrar sesión, se borra la copia local de
+          tus datos en ese dispositivo.
         </p>
 
         <h2>8. Cambios</h2>

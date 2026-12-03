@@ -60,25 +60,28 @@ export function ActividadSemanal({ semanas }: { semanas: Semana[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>Análisis y escritos por semana</caption>
-        <thead>
-          <tr>
-            <th scope="col">Semana del</th>
-            <th scope="col">Análisis</th>
-            <th scope="col">Escritos</th>
-          </tr>
-        </thead>
-        <tbody>
-          {semanas.map((s) => (
-            <tr key={s.inicio}>
-              <th scope="row">{s.etiqueta}</th>
-              <td>{s.analisis}</td>
-              <td>{s.escritos}</td>
+      {/* sr-only va en un div: una <table> ignora height:1px y sobresaldría del layout, alargando la página. */}
+      <div className="sr-only">
+        <table>
+          <caption>Análisis y escritos por semana</caption>
+          <thead>
+            <tr>
+              <th scope="col">Semana del</th>
+              <th scope="col">Análisis</th>
+              <th scope="col">Escritos</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {semanas.map((s) => (
+              <tr key={s.inicio}>
+                <th scope="row">{s.etiqueta}</th>
+                <td>{s.analisis}</td>
+                <td>{s.escritos}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Tarjeta>
   );
 }

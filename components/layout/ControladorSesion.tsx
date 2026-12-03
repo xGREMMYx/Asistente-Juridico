@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dialogo } from "@/components/ui/Dialogo";
 import { Boton } from "@/components/ui/Boton";
-import { obtenerSupabase } from "@/lib/supabase/cliente";
+import { obtenerSupabase, tokenDeAcceso } from "@/lib/supabase/cliente";
 import { useModo, useSesion } from "@/lib/sesion";
 import {
   datosDemoImportables,
@@ -14,7 +14,8 @@ import {
   salirCuenta,
   useLexStore,
 } from "@/lib/store";
-import { remotoSupabase, sincronizar } from "@/lib/sync/sincronizar";
+import { sincronizar } from "@/lib/sync/sincronizar";
+import { remotoApi } from "@/lib/sync/remoto-api";
 
 const RETRASO_TRAS_CAMBIO_MS = 1500;
 const MAX_ESPERA_REINTENTO_MS = 60_000;
@@ -34,11 +35,11 @@ export function ControladorSesion() {
   }, [sesion.tipo]);
 
   useEffect(() => {
-    const supa = obtenerSupabase();
-    if (!usuarioId || !supa) return;
+    if (!usuarioId || !obtenerSupabase()) return;
     const store = obtenerStore();
     entrarCuenta(store, obtenerStorageNavegador(), usuarioId);
-    const remoto = remotoSupabase(supa, usuarioId);
+    // Vía /api/datos: el servidor cifra antes de guardar en Supabase.
+    const remoto = remotoApi(tokenDeAcceso);
 
     let temporizador: ReturnType<typeof setTimeout> | undefined;
     let enCurso = false;

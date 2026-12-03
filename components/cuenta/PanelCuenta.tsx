@@ -12,7 +12,7 @@ import { MIN_CLAVE, mensajeError } from "@/components/cuenta/FormularioAcceso";
 import { cerrarSesion, useModo, useSesion } from "@/lib/sesion";
 import { obtenerSupabase, tokenDeAcceso } from "@/lib/supabase/cliente";
 import { obtenerStore, useLexStore } from "@/lib/store";
-import { filaAActividad, filaACausa } from "@/lib/sync/sincronizar";
+import { remotoApi } from "@/lib/sync/remoto-api";
 import { aFechaISO } from "@/lib/fechas";
 
 const PALABRA_CONFIRMAR = "ELIMINAR";
@@ -151,19 +151,13 @@ function Exportar() {
     setCargando(true);
     setAviso("");
     let datos: { causas: unknown[]; actividad: unknown[] };
-    const supa = obtenerSupabase();
     try {
-      if (!supa) throw new Error("sin cliente");
-      const [c, a] = await Promise.all([
-        supa.from("causas").select("*").order("created_at", { ascending: false }),
-        supa.from("actividad").select("*").order("fecha", { ascending: false }),
-      ]);
-      if (c.error || a.error) throw c.error ?? a.error;
-      datos = { causas: c.data.map(filaACausa), actividad: a.data.map(filaAActividad) };
+      // El servidor descifra; el archivo exportado queda legible (portabilidad de datos).
+      datos = await remotoApi(tokenDeAcceso).descargarTodo();
     } catch {
       const s = obtenerStore().getState();
       datos = { causas: s.causas, actividad: s.actividad };
-      setAviso("Sin conexión: se exportó la copia guardada en este dispositivo (actividad limitada a la más reciente).");
+      setAviso("No se pudo contactar al servidor: se exportó la copia guardada en este dispositivo (actividad limitada a la más reciente).");
     }
     const blob = new Blob([JSON.stringify({ exportado: new Date().toISOString(), ...datos }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

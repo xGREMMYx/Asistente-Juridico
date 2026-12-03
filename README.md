@@ -5,7 +5,7 @@ Panel de trabajo para abogados chilenos, instalable como app (PWA) y responsivo.
 La app tiene dos modos:
 
 - **Demo** (sin cuenta): todo se guarda solo en el navegador (`localStorage`) y se cargan causas ficticias de ejemplo. No ingreses información real.
-- **Cuenta** (requiere Supabase): las causas se guardan en el servidor, se sincronizan entre dispositivos y siguen disponibles sin conexión. El análisis con IA queda reservado a cuentas, con una cuota mensual.
+- **Cuenta** (requiere Supabase): las causas se guardan en el servidor **cifradas** (AES-256-GCM, una clave por usuario), se sincronizan entre dispositivos y siguen disponibles sin conexión. El análisis con IA queda reservado a cuentas, con una cuota mensual.
 
 Sin las variables de Supabase, la app funciona solo en modo demo, igual que el prototipo original.
 
@@ -50,7 +50,10 @@ Copia `.env.example` a `.env.local`:
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Para cuentas | URL del proyecto Supabase. Ver [supabase/README.md](supabase/README.md). |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Para cuentas | Clave pública (*publishable*) de Supabase. |
-| `SUPABASE_SECRET_KEY` | Recomendada | Solo servidor. Permite eliminar cuentas y devolver la cuota si la IA falla. |
+| `SUPABASE_SECRET_KEY` | Recomendada | Solo servidor. Permite eliminar cuentas, devolver la cuota si la IA falla y ejecutar los scripts de cifrado. |
+| `CIFRADO_CLAVE_MAESTRA` | Para cuentas | Clave maestra (32 bytes en base64, `npm run cifrado:generar-clave`). Sin ella la API no guarda datos. **Respáldala fuera del servidor.** Ver [docs/cifrado.md](docs/cifrado.md). |
+| `CIFRADO_PROVEEDOR` | No | `local` (por defecto) u `openbao`. Con `openbao` se usan `OPENBAO_ADDR`, `OPENBAO_TOKEN`, `OPENBAO_TRANSIT_CLAVE` y `OPENBAO_TRANSIT_MOUNT`. |
+| `CIFRADO_CLAVES_ANTERIORES` | No | Solo durante una rotación de la clave maestra local. |
 | `IA_PROVEEDOR` | No | `claude` (por defecto) o `gemini`. |
 | `ANTHROPIC_API_KEY` | Para IA con Claude | Clave de la [API de Claude](https://platform.claude.com/). Sin ella se usa la pauta local. |
 | `ANTHROPIC_MODEL` | No | Por defecto `claude-opus-5-5`. `claude-sonnet-5-5` cuesta la mitad. |
@@ -60,7 +63,7 @@ Copia `.env.example` a `.env.local`:
 ### Cómo funciona la sincronización
 
 - Cada cambio se aplica al instante en el dispositivo y queda en una cola (`pendientes`), que también se guarda localmente.
-- La cola se envía a Supabase poco después del cambio, al recuperar la conexión y al volver a la app. Después se descarga el estado del servidor.
+- La cola se envía a `/api/datos` poco después del cambio, al recuperar la conexión y al volver a la app. Esa ruta cifra los campos sensibles y los guarda en Supabase. Después se descarga (descifrado) el estado del servidor.
 - Si dos dispositivos editan la misma causa, gana la última escritura.
 - Al cerrar sesión se borra la copia local de la cuenta. Si quedan cambios sin enviar, la app pide confirmación.
 
@@ -76,7 +79,7 @@ La primera vez, instala el navegador de Playwright: `npx playwright install chro
 
 ## Publicar en Vercel
 
-1. Configura Supabase siguiendo [supabase/README.md](supabase/README.md).
+1. Configura Supabase siguiendo [supabase/README.md](supabase/README.md) y genera la clave de cifrado ([docs/cifrado.md](docs/cifrado.md)).
 2. Sube el repositorio a GitHub.
 3. En [vercel.com/new](https://vercel.com/new), importa el repositorio. Vercel detecta Next.js solo; no cambies los comandos.
 4. En **Environment Variables** agrega las variables de la tabla anterior.
@@ -96,15 +99,17 @@ Sin conexión, los módulos siguen disponibles; los cambios se sincronizan al re
 ## Estructura
 
 ```
-app/                 rutas (estáticas) + api/analyze + api/cuenta + manifest + service worker (sw.ts)
+app/                 rutas (estáticas) + api/analyze + api/cuenta + api/datos + manifest + service worker (sw.ts)
 components/          UI por módulo (dashboard, causas, analisis, redactor, consulta, cuenta, legal, pwa, ui)
 lib/                 lógica pura y testeada: fechas, estadísticas, store, sincronización, IA
 lib/supabase/        clientes de Supabase (navegador y servidor)
-lib/sync/            cola de cambios y sincronización con el servidor
+lib/cifrado/         AES-256-GCM, claves por usuario y proveedores de clave maestra (local, OpenBao)
+lib/datos/           filas de Supabase ⇄ tipos de la app, validación y cifrado por campo
+lib/sync/            cola de cambios y sincronización con el servidor (vía /api/datos)
 lib/data/            contenido legal copiado del prototipo original
 supabase/            esquema SQL (tablas, RLS, cuota de IA) y guía de configuración
 docs/                diseño, planes y revisión del producto
-scripts/             generar-iconos.mjs (PNG de la PWA desde public/icons/icono.svg)
+scripts/             generar-iconos.mjs (PNG de la PWA) y cifrado/ (migrar datos existentes, re-envolver claves)
 ```
 
 ## Aviso

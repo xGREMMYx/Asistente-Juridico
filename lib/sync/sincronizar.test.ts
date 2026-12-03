@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { crearLexStore, entrarCuenta } from "@/lib/store";
 import { almacenamientoSeguro } from "@/lib/almacenamiento-seguro";
 import { MemoriaStorage } from "@/lib/test/memoria-storage";
-import { actividadAFila, causaAFila, filaAActividad, filaACausa, sincronizar, type RemotoLex } from "@/lib/sync/sincronizar";
+import { sincronizar, type RemotoLex } from "@/lib/sync/sincronizar";
+import { actividadAFila, causaAFila, filaAActividad, filaACausa } from "@/lib/datos/filas";
 import type { Actividad, Causa, NuevaCausa } from "@/lib/types";
 
 const nueva: NuevaCausa = {

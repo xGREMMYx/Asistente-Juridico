@@ -5,16 +5,18 @@ import { usePathname } from "next/navigation";
 import { NAVEGACION, estaActivo } from "@/lib/navegacion";
 import { MenuDatos } from "@/components/layout/MenuDatos";
 import { InstalarApp } from "@/components/pwa/InstalarApp";
+import { Logo } from "@/components/layout/Logo";
 
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="no-imprimir sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col bg-marino px-4 py-6 text-white lg:flex">
+    // fixed (no sticky): queda anclado aunque algún elemento alargue la página; con scroll propio en pantallas bajas.
+    <aside className="no-imprimir fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col overflow-y-auto bg-marino px-4 py-6 text-white [scrollbar-color:#30435e_transparent] [scrollbar-width:thin] lg:flex">
       <Link href="/" className="px-3 text-white no-underline">
-        <span className="block text-[21px] font-semibold tracking-tight">⚖ LEX Chile</span>
-        <span className="mt-1 block text-xs text-[#aebed1]">Panel jurídico</span>
+        <Logo />
+        <span className="mt-1.5 block pl-[42px] text-xs text-[#aebed1]">Panel jurídico</span>
       </Link>
-      <nav aria-label="Principal" className="mt-8 flex flex-col gap-0.5">
+      <nav aria-label="Principal" className="mt-7 flex flex-col gap-0.5">
         {NAVEGACION.map(({ href, etiqueta, icono: Icono }) => {
           const activo = estaActivo(href, pathname);
           return (
