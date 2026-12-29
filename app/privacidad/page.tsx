@@ -7,7 +7,7 @@ export default function Pagina() {
   return (
     <>
       <EncabezadoPagina titulo="Política de privacidad" />
-      <DocumentoLegal actualizado="1 de diciembre de 2026">
+      <DocumentoLegal actualizado="28 de diciembre de 2026">
         <p>
           Esta política explica cómo LEX Chile trata los datos personales, conforme a la Ley 19.628 sobre protección de la vida privada,
           modificada por la Ley 21.719.
@@ -25,26 +25,26 @@ export default function Pagina() {
             <strong>Datos de tu cuenta</strong> (correo y contraseña cifrada): para darte acceso. Base: ejecución del contrato.
           </li>
           <li>
-            <strong>Contenido que registras</strong> (causas, plazos, audiencias, relatos y escritos): para guardarlo y sincronizarlo
+            <strong>Contenido que registras</strong> (causas, plazos, audiencias, relatos, escritos y conversaciones del chat): para guardarlo y sincronizarlo
             entre tus dispositivos. Respecto de los datos de tus clientes, tú eres el responsable y nosotros actuamos como encargado.
           </li>
           <li>
-            <strong>Uso del servicio</strong> (contador de análisis con IA): para aplicar los límites de tu plan.
+            <strong>Uso del servicio</strong> (contador de consultas y análisis con IA): para aplicar los límites de tu plan.
           </li>
         </ul>
         <p>No vendemos datos ni los usamos con fines publicitarios.</p>
 
         <h2>3. Inteligencia artificial</h2>
         <p>
-          Al solicitar un análisis con IA, el relato se envía a Anthropic (API de Claude) para generar la respuesta. Según sus
+          Al usar el chat o solicitar un análisis con IA, tu consulta o relato, y los mensajes recientes de esa conversación, se envían a Anthropic (API de Claude) para generar la respuesta. Según sus
           condiciones comerciales, Anthropic no usa esos datos para entrenar sus modelos. [Verificar el período de retención vigente en el
-          contrato.] Te recomendamos no incluir nombres ni RUT en los relatos.
+          contrato.] Te recomendamos no incluir nombres ni RUT en las consultas ni en los relatos.
         </p>
 
         <h2>4. Encargados y transferencias internacionales</h2>
         <ul>
           <li>Supabase (base de datos y autenticación) — región [REGIÓN DEL PROYECTO].</li>
-          <li>Anthropic (análisis con IA) — Estados Unidos.</li>
+          <li>Anthropic (chat y análisis con IA) — Estados Unidos.</li>
           <li>[Hosting de la aplicación, p. ej. Vercel] — [REGIÓN].</li>
         </ul>
         <p>[Indicar las garantías que respaldan cada transferencia internacional.]</p>

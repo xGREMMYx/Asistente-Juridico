@@ -11,7 +11,8 @@
     "e2e": "playwright test",
     "cifrado:generar-clave": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64'))\"",
     "cifrado:migrar": "node scripts/cifrado/ejecutar.mjs cifrar-existentes",
-    "cifrado:reenvolver": "node scripts/cifrado/ejecutar.mjs reenvolver-claves"
+    "cifrado:reenvolver": "node scripts/cifrado/ejecutar.mjs reenvolver-claves",
+    "documentos:cargar": "node scripts/cifrado/ejecutar.mjs cargar-documentos"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -41,6 +42,7 @@
     "sharp": "^0.35.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
+    "unpdf": "^3.1.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
   }

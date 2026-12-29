@@ -8,6 +8,8 @@ const CLAVES: Record<string, string[]> = {
   causas: ["user_id", "id"],
   actividad: ["user_id", "id"],
   claves_usuario: ["user_id"],
+  conversaciones: ["user_id", "id"],
+  documento_paginas: ["documento_id", "pagina"],
 };
 
 /**
@@ -91,10 +93,11 @@ export function supabaseFalso(inicial: Record<string, Fila[]> = {}) {
         operacion = { tipo: "delete" };
         return consulta;
       },
-      async insert(fila: Fila): Promise<Resultado> {
+      async insert(nuevas: Fila | Fila[]): Promise<Resultado> {
         const filas = filasDe(tabla);
-        if (filas.some((f) => mismaClave(tabla, f, fila))) return { data: null, error: { message: "duplicada", code: "23505" } };
-        filas.push({ ...fila });
+        const lista = Array.isArray(nuevas) ? nuevas : [nuevas];
+        if (lista.some((n) => filas.some((f) => mismaClave(tabla, f, n)))) return { data: null, error: { message: "duplicada", code: "23505" } };
+        filas.push(...lista.map((n) => ({ ...n })));
         return { data: null, error: null };
       },
       async upsert(nuevas: Fila[]): Promise<Resultado> {

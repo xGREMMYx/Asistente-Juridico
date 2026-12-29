@@ -9,10 +9,10 @@ export default function Pagina() {
       <WifiOff size={32} strokeWidth={1.5} className="mx-auto text-suave" aria-hidden />
       <h1 className="mt-3 text-lg font-semibold">Sin conexión</h1>
       <p className="mx-auto mt-1 max-w-md text-sm text-suave">
-        Los módulos ya visitados siguen disponibles. El análisis con IA requiere conexión.
+        Los módulos ya visitados siguen disponibles. El chat y el análisis con IA requieren conexión.
       </p>
       <div className="mt-5">
-        <BotonEnlace href="/" variante="secundario">
+        <BotonEnlace href="/dashboard" variante="secundario">
           Ir al Dashboard
         </BotonEnlace>
       </div>

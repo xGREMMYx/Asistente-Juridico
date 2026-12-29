@@ -52,7 +52,7 @@ test("el registro del escrito guarda las ediciones del borrador", async ({ page 
   await borrador.press("End");
   await borrador.pressSequentially(" EDICION GUARDADA");
   await borrador.blur();
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.getByRole("region", { name: "Actividad reciente" }).getByRole("link").first().click();
   await expect(page.getByText("EDICION GUARDADA")).toBeVisible();
 });

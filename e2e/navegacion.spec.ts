@@ -1,20 +1,21 @@
 import { expect, test } from "@playwright/test";
 
 const ENLACES = [
+  "Chat",
   "Dashboard",
   "Causas",
-  "Analizador",
   "Redactor",
+  "Analizador",
   "Legislación",
   "Asistente procesal",
   "Jurisprudencia",
 ];
-const RUTAS = ["/", "/causas", "/causas/nueva", "/analizar", "/redactar", "/legislacion", "/procedimientos", "/jurisprudencia"];
+const RUTAS = ["/", "/dashboard", "/causas", "/causas/nueva", "/analizar", "/redactar", "/legislacion", "/procedimientos", "/jurisprudencia"];
 
 test.describe("escritorio", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("la barra lateral muestra los 7 módulos y marca el activo", async ({ page }) => {
+  test("la barra lateral muestra los 8 módulos y marca el activo", async ({ page }) => {
     await page.goto("/");
     const lateral = page.getByRole("navigation", { name: "Principal" });
     for (const e of ENLACES) await expect(lateral.getByRole("link", { name: e, exact: true })).toBeVisible();
@@ -33,7 +34,7 @@ test.describe("móvil", () => {
     for (const e of ENLACES.slice(0, 4)) await expect(barra.getByRole("link", { name: e })).toBeVisible();
     await barra.getByRole("button", { name: "Más" }).click();
     const hoja = page.getByRole("dialog", { name: "Más módulos" });
-    for (const e of ["Legislación", "Asistente procesal", "Jurisprudencia"]) {
+    for (const e of ["Analizador", "Legislación", "Asistente procesal", "Jurisprudencia"]) {
       await expect(hoja.getByRole("link", { name: e })).toBeVisible();
     }
     await expect(hoja.getByRole("button", { name: "Restaurar datos de ejemplo" })).toBeVisible();

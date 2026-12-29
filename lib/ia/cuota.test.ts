@@ -4,10 +4,10 @@ import { cuotaMensual, mesActual } from "@/lib/ia/cuota";
 describe("cuota de IA", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("usa 30 por defecto y respeta un valor válido", () => {
-    expect(cuotaMensual()).toBe(30);
-    vi.stubEnv("IA_CUOTA_MENSUAL", "100");
+  it("usa 100 por defecto y respeta un valor válido", () => {
     expect(cuotaMensual()).toBe(100);
+    vi.stubEnv("IA_CUOTA_MENSUAL", "12");
+    expect(cuotaMensual()).toBe(12);
     vi.stubEnv("IA_CUOTA_MENSUAL", "0");
     expect(cuotaMensual()).toBe(0);
   });
@@ -15,7 +15,7 @@ describe("cuota de IA", () => {
   it("ignora valores inválidos", () => {
     for (const v of ["-1", "abc", "2.5"]) {
       vi.stubEnv("IA_CUOTA_MENSUAL", v);
-      expect(cuotaMensual()).toBe(30);
+      expect(cuotaMensual()).toBe(100);
     }
   });
 

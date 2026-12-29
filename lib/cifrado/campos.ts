@@ -9,7 +9,7 @@ export const PREFIJO_CAMPO = "lx1.";
 /** Identifica de forma única dónde vive el valor; va como datos asociados de AES-GCM. */
 export interface ContextoCampo {
   usuarioId: string;
-  tabla: "causas" | "actividad";
+  tabla: "causas" | "actividad" | "conversaciones";
   id: string;
   campo: string;
 }

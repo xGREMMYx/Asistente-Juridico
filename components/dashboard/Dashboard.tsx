@@ -6,6 +6,7 @@ import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 import { BotonEnlace } from "@/components/ui/Boton";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { TarjetasKpi } from "@/components/dashboard/TarjetasKpi";
+import { Calendario } from "@/components/dashboard/Calendario";
 import { ProximosVencimientos } from "@/components/dashboard/ProximosVencimientos";
 import { BarrasHorizontales } from "@/components/dashboard/BarrasHorizontales";
 import { ActividadSemanal } from "@/components/dashboard/ActividadSemanal";
@@ -59,6 +60,7 @@ export function Dashboard() {
       ) : (
         <div className="space-y-4">
           <TarjetasKpi kpis={datos.kpis} />
+          <Calendario causas={causas} hoy={hoy} />
           <div className="grid gap-4 lg:grid-cols-3">
             <ProximosVencimientos eventos={datos.eventos} />
             <div className="grid gap-4">

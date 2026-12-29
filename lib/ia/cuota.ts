@@ -1,6 +1,6 @@
-const CUOTA_MENSUAL_POR_DEFECTO = 30;
+const CUOTA_MENSUAL_POR_DEFECTO = 100;
 
-/** Análisis con IA por usuario y mes (IA_CUOTA_MENSUAL). Hasta que existan los planes, es igual para todos. */
+/** Usos de IA (análisis y preguntas del chat) por usuario y mes (IA_CUOTA_MENSUAL). Hasta que existan los planes, es igual para todos. */
 export function cuotaMensual(): number {
   const n = Number(process.env.IA_CUOTA_MENSUAL);
   return process.env.IA_CUOTA_MENSUAL && Number.isInteger(n) && n >= 0 ? n : CUOTA_MENSUAL_POR_DEFECTO;

@@ -10,6 +10,7 @@ const revision =
 /** Rutas estáticas que deben funcionar sin conexión. */
 const RUTAS = [
   "/",
+  "/dashboard",
   "/causas",
   "/causas/nueva",
   "/causa",

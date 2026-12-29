@@ -2,16 +2,16 @@ import { expect, test } from "@playwright/test";
 
 const RELATO = "Una madre quiere fijar por primera vez una pensión de alimentos para su hijo de 7 años.";
 
-test("sin clave de IA muestra la pauta local con aviso y la guarda en actividad", async ({ page }) => {
+test("sin cuenta muestra la pauta local con aviso y la guarda en actividad", async ({ page }) => {
   await page.goto("/analizar");
   await page.getByLabel("Materia").selectOption("Familia");
   await page.getByLabel("Relato del caso").fill(RELATO);
   await page.getByRole("button", { name: "Analizar con IA y citar artículos" }).click();
-  await expect(page.getByText("IA no configurada en esta demo; se muestra la pauta local.")).toBeVisible();
+  await expect(page.getByText("El análisis con IA requiere una cuenta: ingresa o crea una. Se muestra la pauta local.")).toBeVisible();
   await expect(page.getByText("Ruta específica orientativa: primera fijación de alimentos")).toBeVisible();
   await expect(page.getByRole("link", { name: /Ley 19.968, art. 106/ })).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/dashboard");
   const reciente = page.getByRole("region", { name: "Actividad reciente" }).getByRole("link").first();
   await expect(reciente).toContainText("Análisis Familia: Una madre quiere fijar");
   await reciente.click();

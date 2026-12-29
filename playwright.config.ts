@@ -17,7 +17,15 @@ export default defineConfig({
     url: "http://localhost:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    // Sin clave de IA: la demo debe funcionar con la pauta local.
-    env: { GEMINI_API_KEY: "" },
+    // Sin claves de IA (la demo debe funcionar con la pauta local) y con un Supabase ficticio: las pruebas
+    // nunca tocan el proyecto real de .env.local, y e2e/chat.spec.ts simula la sesión y las respuestas.
+    env: {
+      ANTHROPIC_API_KEY: "",
+      GEMINI_API_KEY: "",
+      SUPABASE_SECRET_KEY: "",
+      CIFRADO_CLAVE_MAESTRA: "",
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54399",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "prueba",
+    },
   },
 });

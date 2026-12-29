@@ -13,6 +13,7 @@ import { cerrarSesion, useModo, useSesion } from "@/lib/sesion";
 import { obtenerSupabase, tokenDeAcceso } from "@/lib/supabase/cliente";
 import { obtenerStore, useLexStore } from "@/lib/store";
 import { remotoApi } from "@/lib/sync/remoto-api";
+import { descargarConversaciones } from "@/lib/chat/cliente";
 import { aFechaISO } from "@/lib/fechas";
 
 const PALABRA_CONFIRMAR = "ELIMINAR";
@@ -76,7 +77,7 @@ function UsoIa() {
 
   return (
     <div className="mt-4 text-sm">
-      <p className="text-suave">Análisis con IA este mes</p>
+      <p className="text-suave">Consultas y análisis con IA este mes</p>
       {uso === null ? (
         <p>Cargando…</p>
       ) : uso === "error" ? (
@@ -150,14 +151,15 @@ function Exportar() {
   async function exportar() {
     setCargando(true);
     setAviso("");
-    let datos: { causas: unknown[]; actividad: unknown[] };
+    let datos: { causas: unknown[]; actividad: unknown[]; conversaciones?: unknown[] };
     try {
       // El servidor descifra; el archivo exportado queda legible (portabilidad de datos).
-      datos = await remotoApi(tokenDeAcceso).descargarTodo();
+      const [guardados, conversaciones] = await Promise.all([remotoApi(tokenDeAcceso).descargarTodo(), descargarConversaciones()]);
+      datos = { ...guardados, conversaciones };
     } catch {
       const s = obtenerStore().getState();
       datos = { causas: s.causas, actividad: s.actividad };
-      setAviso("No se pudo contactar al servidor: se exportó la copia guardada en este dispositivo (actividad limitada a la más reciente).");
+      setAviso("No se pudieron descargar todos tus datos: se exportó la copia guardada en este dispositivo (sin conversaciones y con la actividad más reciente).");
     }
     const blob = new Blob([JSON.stringify({ exportado: new Date().toISOString(), ...datos }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -171,7 +173,7 @@ function Exportar() {
 
   return (
     <Tarjeta titulo="Exportar mis datos">
-      <p className="text-sm text-suave">Descarga todas tus causas, plazos, audiencias y actividad en un archivo JSON.</p>
+      <p className="text-sm text-suave">Descarga todas tus causas, plazos, audiencias, actividad y conversaciones en un archivo JSON.</p>
       <Boton variante="secundario" className="mt-3" onClick={exportar} disabled={cargando}>
         {cargando ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}
         Exportar (JSON)
@@ -215,7 +217,7 @@ function EliminarCuenta() {
       </Boton>
       <Dialogo abierto={abierto} onCerrar={() => setAbierto(false)} titulo="Eliminar cuenta">
         <p className="text-sm leading-relaxed">
-          Esta acción no se puede deshacer. Se eliminarán tu cuenta, tus causas y tu actividad.
+          Esta acción no se puede deshacer. Se eliminarán tu cuenta, tus causas, tu actividad y tus conversaciones.
           {pendientes > 0 && ` Hay ${pendientes} cambio(s) sin sincronizar que también se perderán.`}
         </p>
         <Campo etiqueta={`Escribe ${PALABRA_CONFIRMAR} para confirmar`} className="mt-4">

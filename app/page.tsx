@@ -1,5 +1,11 @@
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { Suspense } from "react";
+import { Chat } from "@/components/chat/Chat";
+import { Esqueleto } from "@/components/ui/Esqueleto";
 
 export default function Pagina() {
-  return <Dashboard />;
+  return (
+    <Suspense fallback={<Esqueleto filas={3} />}>
+      <Chat />
+    </Suspense>
+  );
 }

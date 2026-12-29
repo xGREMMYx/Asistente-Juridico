@@ -14,7 +14,7 @@ Navegador ──► /api/datos (Next.js) ──► Supabase: solo texto cifrado 
 
 - **Cifrado de sobre** (*envelope encryption*). Cada usuario tiene su propia **clave de datos** (AES-256) y con ella se cifran sus registros. Esa clave se guarda en `claves_usuario` solo **envuelta**, es decir, cifrada con la **clave maestra**.
 - **Cifrado por campo** con AES-256-GCM, que también detecta cualquier alteración. Cada valor queda atado a su usuario, tabla, registro y campo: si se copia a otra fila, no se descifra.
-- **Qué se cifra:** en las causas, la carátula, el rol, el cliente, las notas, los plazos y las audiencias. En la actividad, el título y el contenido. Queda en claro lo que no identifica a nadie y sirve para ordenar: materia, estado, tribunal, fechas y tipo.
+- **Qué se cifra:** en las causas, la carátula, el rol, el cliente, las notas, los plazos y las audiencias. En la actividad, el título y el contenido. En el chat, el título y todos los mensajes de cada conversación. Queda en claro lo que no identifica a nadie y sirve para ordenar: materia, estado, tribunal, fechas y tipo.
 - **La base de datos se protege sola:** sus restricciones rechazan cualquier escritura en claro en esas columnas, venga de donde venga.
 - **Borrado definitivo:** al eliminar una cuenta se borra su clave de datos. Sus registros, también los que queden en respaldos, ya no se pueden leer.
 

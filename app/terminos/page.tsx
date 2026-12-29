@@ -7,7 +7,7 @@ export default function Pagina() {
   return (
     <>
       <EncabezadoPagina titulo="Términos de uso" />
-      <DocumentoLegal actualizado="1 de diciembre de 2026">
+      <DocumentoLegal actualizado="28 de diciembre de 2026">
         <p>
           Estos términos regulan el uso de LEX Chile (el «Servicio»), ofrecido por [RAZÓN SOCIAL], RUT [RUT], con domicilio en [DOMICILIO]
           (el «Proveedor»). Al crear una cuenta aceptas estos términos.
@@ -50,7 +50,7 @@ export default function Pagina() {
         </p>
 
         <h2>6. Límites de uso de IA</h2>
-        <p>El número de análisis con IA por mes es limitado y puede variar según el plan contratado.</p>
+        <p>El número de consultas y análisis con IA por mes es limitado y puede variar según el plan contratado.</p>
 
         <h2>7. Precio</h2>
         <p>[Completar al habilitar los planes de suscripción: precio, renovación, cancelación y derecho a retracto (Ley 19.496).]</p>

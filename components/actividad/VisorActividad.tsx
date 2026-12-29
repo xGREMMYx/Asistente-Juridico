@@ -24,7 +24,7 @@ export function VisorActividad() {
       <NoEncontrado
         titulo="Registro no encontrado"
         texto="Solo se conservan los últimos 50 análisis y escritos de este navegador."
-        href="/"
+        href="/dashboard"
         enlace="Volver al dashboard"
       />
     );

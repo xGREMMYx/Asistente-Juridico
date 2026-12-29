@@ -43,13 +43,13 @@ test("un plazo nuevo aparece en el dashboard y desaparece al cumplirse", async (
   await page.getByRole("button", { name: "Agregar plazo" }).click();
   await expect(page.getByText("Contestar demanda")).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/dashboard");
   const fila = page.getByRole("region", { name: "Próximos vencimientos" }).getByRole("listitem").filter({ hasText: "Contestar demanda" });
   await expect(fila).toContainText("En 3 días");
 
   await page.goto(url);
   await page.getByRole("checkbox", { name: "Cumplido: Contestar demanda" }).check();
-  await page.goto("/");
+  await page.goto("/dashboard");
   await expect(page.getByRole("region", { name: "Próximos vencimientos" })).not.toContainText("Contestar demanda");
 });
 

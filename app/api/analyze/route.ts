@@ -2,9 +2,9 @@ import { ARTICULOS } from "@/lib/data/articulos";
 import { SolicitudAnalisis } from "@/lib/ia/esquema";
 import { construirPrompt } from "@/lib/ia/prompt";
 import { crearLimitador } from "@/lib/ia/limitador";
-import { cuotaMensual } from "@/lib/ia/cuota";
+import { consumirCuota } from "@/lib/ia/consumo";
 import { ErrorCuota, ErrorRechazo, obtenerProveedor } from "@/lib/ia/proveedor";
-import { autenticar, supabaseAdmin } from "@/lib/supabase/servidor";
+import { autenticar } from "@/lib/supabase/servidor";
 import type { MotivoFallback, RespuestaAnalisis } from "@/lib/ia/tipos";
 
 // Claude con razonamiento puede tardar; el cliente espera algo más (95 s).
@@ -41,17 +41,13 @@ export async function POST(req: Request) {
   let devolverCuota: (() => Promise<void>) | undefined;
   if (auth.ok) {
     if (!limitarUsuario(auth.usuario.id).ok) return fallo(429, "limite", "Demasiados análisis seguidos.");
-    const { data: uso, error } = await auth.supabase.rpc("consumir_cuota_ia", { limite: cuotaMensual() });
-    if (error) {
-      console.error("Error al consumir cuota de IA:", error.message);
-      return fallo(503, "proveedor", "No se pudo verificar la cuota.");
+    const consumo = await consumirCuota(auth.supabase, auth.usuario.id);
+    if (!consumo.ok) {
+      return consumo.motivo === "agotada"
+        ? fallo(429, "cuota_usuario", "Cuota mensual de IA agotada.")
+        : fallo(503, "proveedor", "No se pudo verificar la cuota.");
     }
-    if (uso === -1) return fallo(429, "cuota_usuario", "Cuota mensual de IA agotada.");
-    const uid = auth.usuario.id;
-    devolverCuota = async () => {
-      const { error: e } = (await supabaseAdmin()?.rpc("devolver_cuota_ia", { uid })) ?? {};
-      if (e) console.error("No se pudo devolver la cuota de IA:", e.message);
-    };
+    devolverCuota = consumo.devolver;
   } else if (auth.motivo === "sin_sesion") {
     return fallo(401, "sin_sesion", "Inicia sesión para usar la IA.");
   } else if (!limitarIp(ipDe(req)).ok) {

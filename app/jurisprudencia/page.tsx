@@ -15,7 +15,7 @@ export default function Pagina() {
       <EncabezadoPagina titulo="Jurisprudencia" subtitulo="Prototipo para revisión por un profesional del Derecho" />
       <Tarjeta titulo="Consulta de jurisprudencia">
         <p className="text-sm leading-relaxed">
-          Esta primera versión no tiene un índice de sentencias conectado. Para evitar citas ficticias, utiliza las búsquedas oficiales.
+          El chat cita únicamente las sentencias cargadas en la biblioteca de LEX Chile. Para una búsqueda completa, utiliza los sitios oficiales.
         </p>
         <ul className="mt-4 space-y-2">
           {FUENTES.map((f) => (
@@ -31,7 +31,6 @@ export default function Pagina() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs text-suave">Próxima etapa: buscador por rol, tribunal, materia y fecha con enlaces verificables.</p>
       </Tarjeta>
     </>
   );

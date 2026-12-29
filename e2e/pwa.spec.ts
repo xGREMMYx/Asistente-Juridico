@@ -61,7 +61,7 @@ test("sin conexión los módulos siguen disponibles y el analizador usa la pauta
   await expect(page.getByRole("heading", { level: 1, name: "Analizador de casos" })).toBeVisible();
   await page.getByLabel("Relato del caso").fill("Trabajador despedido sin carta de aviso ni pago de cotizaciones.");
   await page.getByRole("button", { name: "Analizar con IA y citar artículos" }).click();
-  await expect(page.getByText("Sin conexión; se muestra la pauta local.")).toBeVisible();
+  await expect(page.getByText("El análisis con IA requiere una cuenta: ingresa o crea una. Se muestra la pauta local.")).toBeVisible();
   await context.setOffline(false);
 });
 
