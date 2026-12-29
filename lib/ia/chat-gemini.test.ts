@@ -19,13 +19,13 @@ const pagina = (p: Partial<PaginaEncontrada> = {}): PaginaEncontrada => ({
 const pregunta: Mensaje = { rol: "usuario", texto: "¿Plazo?", fecha: "" };
 
 type Turno = { partes: Part[]; fin?: string } | { status: number };
-type Llamada = { contents: { role: string; parts: Part[] }[]; config: { toolConfig: { functionCallingConfig: { mode: string } } } };
+type Llamada = { contents: { role: string; parts: Part[] }[]; config: { tools?: unknown[] } };
 
 function correr(turnos: Turno[], paginas = [pagina()], mensajes = [pregunta]) {
   const llamadas: Llamada[] = [];
   const generateContentStream = vi.fn(async (p: Llamada) => {
     const turno = turnos[Math.min(llamadas.length, turnos.length - 1)];
-    llamadas.push(structuredClone({ contents: p.contents, config: { toolConfig: p.config.toolConfig } }));
+    llamadas.push(structuredClone({ contents: p.contents, config: { tools: p.config.tools } }));
     if ("status" in turno) throw Object.assign(new Error("api"), { status: turno.status });
     return (async function* () {
       for (const parte of turno.partes) yield { candidates: [{ content: { parts: [parte] } }] };
@@ -65,10 +65,31 @@ describe("responderChatGemini", () => {
     expect((await t.resultado).texto).toBe("A[[1:45]]. B[[2:3]].");
   });
 
-  it("tras dos rondas de búsqueda obliga a responder", async () => {
-    const t = correr([BUSCA, BUSCA, { partes: [{ text: "Fin." }] }]);
-    await t.resultado;
-    expect(t.llamadas.map((l) => l.config.toolConfig.functionCallingConfig.mode)).toEqual(["AUTO", "AUTO", "NONE"]);
+  it("tras dos rondas pide la respuesta en limpio, con los pasajes como texto", async () => {
+    const t = correr([BUSCA, BUSCA, { partes: [{ text: "Fin [F1.1]." }] }]);
+    expect((await t.resultado).texto).toBe("Fin[[1:45]].");
+    expect(t.llamadas.map((l) => Boolean(l.config.tools))).toEqual([true, true, false]);
+    expect(t.llamadas[2].contents).toHaveLength(1);
+    const final = JSON.stringify(t.llamadas[2].contents);
+    expect(final).not.toMatch(/functionCall|functionResponse/);
+    expect(final.match(/\[F1\.1\] El plazo/g)).toHaveLength(1);
+  });
+
+  it("si Gemini termina sin texto tras buscar, igual obtiene la respuesta", async () => {
+    // Caso real: biblioteca vacía y STOP sin contenido.
+    const t = correr([BUSCA, { partes: [] }, { partes: [{ text: "No hay documentos que lo respalden." }] }], []);
+    expect((await t.resultado).texto).toBe("No hay documentos que lo respalden.");
+    expect(t.llamadas[2].config.tools).toBeUndefined();
+    expect(JSON.stringify(t.llamadas[2].contents)).toContain("Sin resultados en la biblioteca");
+    // También si el modelo insiste en buscar cuando ya no puede, o la primera respuesta llega vacía.
+    expect((await correr([BUSCA, BUSCA, BUSCA, { partes: [{ text: "Ok." }] }]).resultado).texto).toBe("Ok.");
+    expect((await correr([{ partes: [{ text: "" }] }, { partes: [{ text: "Hola." }] }]).resultado).texto).toBe("Hola.");
+  });
+
+  it("no insiste sin límite si todo llega vacío", async () => {
+    const t = correr([BUSCA, BUSCA, { partes: [] }]);
+    await expect(t.resultado).rejects.toThrow("vacía");
+    expect(t.llamadas).toHaveLength(4);
   });
 
   it("informa a Gemini si no hay resultados o los parámetros son inválidos", async () => {

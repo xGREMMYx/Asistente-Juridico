@@ -1,4 +1,4 @@
-import { FinishReason, FunctionCallingConfigMode, type Content, type GenerateContentResponse, type GoogleGenAI, type Part } from "@google/genai";
+import { FinishReason, type Content, type GenerateContentResponse, type GoogleGenAI, type Part } from "@google/genai";
 import { quitarMarcas } from "@/lib/chat/marcas";
 import type { Mensaje, PaginaEncontrada, Referencia } from "@/lib/chat/tipos";
 import {
@@ -17,6 +17,8 @@ import { AVISO_TRUNCADO, ErrorCuota, ErrorRechazo } from "@/lib/ia/proveedor";
 
 /** Menos rondas que con Claude: cada una gasta una solicitud del cupo gratuito diario. */
 const MAX_RONDAS = 2;
+/** Solicitudes para la respuesta final: se repite una vez si llega vacía. */
+const INTENTOS_FINALES = 2;
 const ESPERA_REINTENTO_MS = 1500;
 
 const SISTEMA = sistema(`- Cada pasaje de los documentos empieza con su identificador entre corchetes, como [F1.3]. Después de cada afirmación que se apoye en un pasaje, escribe ese identificador tal cual, p. ej.: El plazo es de 60 días hábiles [F1.3]. Si son varios: [F1.3][F2.1]. No inventes identificadores ni cites un pasaje que no respalde la frase.
@@ -73,17 +75,30 @@ const RECHAZOS = new Set<FinishReason>([
 
 const estado = (e: unknown) => (typeof e === "object" && e !== null && "status" in e ? (e as { status: unknown }).status : undefined);
 
-/** Igual que la versión de Claude (lib/ia/chat.ts), con las citas resueltas por el servidor. */
+/**
+ * Igual que la versión de Claude (lib/ia/chat.ts), con las citas resueltas por el servidor.
+ *
+ * Tras usar una herramienta, Gemini a veces termina sin escribir nada (STOP sin texto). Por eso la respuesta
+ * final, cuando ya no puede buscar o llegó vacía, se pide en limpio: sin herramientas ni sus llamadas en el
+ * historial, y con los pasajes encontrados como texto junto a la pregunta.
+ */
 export async function responderChatGemini(mensajes: Mensaje[], o: OpcionesGemini): Promise<{ texto: string; referencias: Referencia[] }> {
-  const conversacion: Content[] = mensajes
+  const inicial: Content[] = mensajes
     .slice(-(MAX_CONTEXTO + 1))
     .map((m) => ({ role: m.rol === "usuario" ? "user" : "model", parts: [{ text: quitarMarcas(m.texto) }] }));
+  const conversacion = [...inicial];
+  const hallazgos = new Map<string, string>();
   const pasajes = new Map<string, Pasaje>();
   const paginas = new Map<string, string>();
 
   try {
-    for (let ronda = 0; ; ronda++) {
+    let ronda = 0;
+    let finales = 0;
+    let buscado = false;
+    for (;;) {
       const puedeBuscar = ronda < MAX_RONDAS;
+      ronda++;
+      if (!puedeBuscar) finales++;
       const referencias = new Map<string, Referencia>();
       let texto = "";
       const agregar = (v: string) => {
@@ -98,7 +113,7 @@ export async function responderChatGemini(mensajes: Mensaje[], o: OpcionesGemini
       // Se devuelven intactas a la API: incluyen las firmas de razonamiento que Gemini exige.
       const partes: Part[] = [];
       let fin: FinishReason | undefined;
-      for await (const r of await abrir(conversacion, puedeBuscar, o)) {
+      for await (const r of await abrir(puedeBuscar ? conversacion : (buscado ? cerrar(inicial, hallazgos) : inicial), puedeBuscar, o)) {
         if (r.promptFeedback?.blockReason) throw new ErrorRechazo();
         const candidato = r.candidates?.[0];
         fin = candidato?.finishReason ?? fin;
@@ -113,18 +128,23 @@ export async function responderChatGemini(mensajes: Mensaje[], o: OpcionesGemini
       const llamadas = puedeBuscar ? partes.flatMap((p) => p.functionCall ?? []) : [];
       if (!llamadas.length) {
         filtro.terminar();
-        if (!quitarMarcas(texto).trim()) throw new Error(`Respuesta vacía de Gemini (${fin ?? "sin motivo"})`);
+        if (!quitarMarcas(texto).trim()) {
+          if (finales >= INTENTOS_FINALES) throw new Error(`Respuesta vacía de Gemini (${fin ?? "sin motivo"})`);
+          ronda = MAX_RONDAS;
+          continue;
+        }
         if (fin === FinishReason.MAX_TOKENS) agregar(AVISO_TRUNCADO);
         return { texto: texto.trim(), referencias: [...referencias.values()] };
       }
 
+      buscado = true;
       const encontradas = await Promise.all(llamadas.map((l) => buscarPaginas(l.args, o)));
       const respuestas = llamadas.map((l, i): Part => {
         const r = encontradas[i];
         const response =
           r === null
             ? { error: ENTRADA_INVALIDA }
-            : { output: r.length ? r.map((p) => rotular(p, paginas, pasajes)).join("\n\n") : SIN_RESULTADOS };
+            : { output: r.length ? r.map((p) => rotular(p, paginas, pasajes, hallazgos)).join("\n\n") : SIN_RESULTADOS };
         return { functionResponse: { id: l.id, name: l.name, response } };
       });
       conversacion.push({ role: "model", parts: partes }, { role: "user", parts: respuestas });
@@ -135,8 +155,16 @@ export async function responderChatGemini(mensajes: Mensaje[], o: OpcionesGemini
   }
 }
 
+/** La conversación original, con lo encontrado agregado al último mensaje del usuario. */
+function cerrar(inicial: Content[], hallazgos: Map<string, string>): Content[] {
+  const encontrado = hallazgos.size ? [...hallazgos.values()].join("\n\n") : SIN_RESULTADOS;
+  const text = `[Resultado de la búsqueda en la biblioteca]\n${encontrado}\n\nYa no puedes buscar más. Responde ahora la pregunta.`;
+  const ultimo = inicial[inicial.length - 1];
+  return [...inicial.slice(0, -1), { ...ultimo, parts: [...(ultimo.parts ?? []), { text }] }];
+}
+
 /** Texto de una página con un identificador por pasaje. La misma página conserva el suyo entre búsquedas. */
-function rotular(p: PaginaEncontrada, paginas: Map<string, string>, pasajes: Map<string, Pasaje>): string {
+function rotular(p: PaginaEncontrada, paginas: Map<string, string>, pasajes: Map<string, Pasaje>, hallazgos: Map<string, string>): string {
   const clave = `${p.documentoId}:${p.pagina}`;
   const id = paginas.get(clave) ?? `F${paginas.size + 1}`;
   paginas.set(clave, id);
@@ -144,7 +172,9 @@ function rotular(p: PaginaEncontrada, paginas: Map<string, string>, pasajes: Map
     pasajes.set(`${id}.${i + 1}`, { pagina: p, texto });
     return `[${id}.${i + 1}] ${texto}`;
   });
-  return [encabezado(p), ...cuerpo].join("\n");
+  const rotulada = [encabezado(p), ...cuerpo].join("\n");
+  hallazgos.set(id, rotulada);
+  return rotulada;
 }
 
 /** Abre el streaming; reintenta una vez si Gemini está saturado (5xx). */
@@ -157,8 +187,9 @@ async function abrir(contents: Content[], puedeBuscar: boolean, o: OpcionesGemin
         systemInstruction: SISTEMA,
         // Los tokens de razonamiento cuentan contra este límite.
         maxOutputTokens: 16000,
-        tools: [{ functionDeclarations: [{ name: BUSQUEDA.nombre, description: BUSQUEDA.descripcion, parametersJsonSchema: BUSQUEDA.esquema }] }],
-        toolConfig: { functionCallingConfig: { mode: puedeBuscar ? FunctionCallingConfigMode.AUTO : FunctionCallingConfigMode.NONE } },
+        tools: puedeBuscar
+          ? [{ functionDeclarations: [{ name: BUSQUEDA.nombre, description: BUSQUEDA.descripcion, parametersJsonSchema: BUSQUEDA.esquema }] }]
+          : undefined,
         abortSignal: o.signal,
       },
     });

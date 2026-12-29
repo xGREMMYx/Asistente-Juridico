@@ -60,7 +60,7 @@ Copia `.env.example` a `.env.local`:
 | `ANTHROPIC_MODEL` | No | Por defecto `claude-opus-5-5`. `claude-sonnet-5-5` cuesta la mitad. |
 | `IA_CUOTA_MENSUAL` | No | Usos de IA (preguntas del chat y análisis) por usuario y mes. Por defecto 100. |
 | `GEMINI_API_KEY` | Solo con `IA_PROVEEDOR=gemini` | Clave de [Google AI Studio](https://aistudio.google.com/). **Solo para pruebas con casos inventados:** en el nivel gratuito Google puede usar y revisar lo enviado. La app muestra un aviso. |
-| `GEMINI_MODEL` | No | Por defecto `gemini-3.8-flash`. Cada pregunta del chat usa hasta 3 solicitudes del cupo diario; `gemini-3.5-flash-lite` suele tener un cupo mayor. |
+| `GEMINI_MODEL` | No | Por defecto `gemini-3.8-flash`. Cada pregunta del chat usa normalmente hasta 3 solicitudes del cupo diario (4 si Gemini responde vacío); `gemini-3.5-flash-lite` suele tener un cupo mayor. |
 
 ### Biblioteca de documentos
 
