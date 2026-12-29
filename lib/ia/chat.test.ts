@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import type { EventoChat, Mensaje, PaginaEncontrada } from "@/lib/chat/tipos";
-import { responderChat, trozos } from "@/lib/ia/chat";
+import { responderChat } from "@/lib/ia/chat";
+import { trozos } from "@/lib/ia/chat-comun";
 
 const pagina = (p: Partial<PaginaEncontrada> = {}): PaginaEncontrada => ({
   documentoId: "d1",

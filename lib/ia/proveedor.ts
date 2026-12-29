@@ -26,9 +26,12 @@ export const AVISO_TRUNCADO = "\n\n(Respuesta truncada por longitud: revisa el c
 
 export type NombreProveedor = "claude" | "gemini";
 
+/** Proveedor de IA_PROVEEDOR, para el chat y el analizador. */
+export const proveedorElegido = (): NombreProveedor => (process.env.IA_PROVEEDOR?.trim() === "gemini" ? "gemini" : "claude");
+
 /** Lee IA_PROVEEDOR (por defecto claude). Devuelve null si falta la clave del proveedor elegido. */
 export async function obtenerProveedor(): Promise<{ nombre: NombreProveedor; generar: GenerarInforme } | null> {
-  const nombre: NombreProveedor = process.env.IA_PROVEEDOR === "gemini" ? "gemini" : "claude";
+  const nombre = proveedorElegido();
   if (nombre === "claude") {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) return null;

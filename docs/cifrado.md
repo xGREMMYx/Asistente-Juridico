@@ -23,7 +23,7 @@ Navegador ──► /api/datos (Next.js) ──► Supabase: solo texto cifrado 
 | Protege contra | No protege contra |
 |---|---|
 | Filtración o robo de la base de datos o de sus respaldos | Alguien con acceso al servidor de la app **y** a la clave maestra (tú, como operador, puedes descifrar) |
-| Acceso indebido al panel de Supabase | El texto que se envía a Claude o Gemini al pedir un análisis (sale en claro hacia el proveedor de IA) |
+| Acceso indebido al panel de Supabase | El texto que se envía a Claude o Gemini al usar el chat o pedir un análisis (sale en claro hacia el proveedor de IA) |
 | Copiar datos cifrados de una fila o de un usuario a otro | La copia en caché del navegador del abogado (se borra al cerrar sesión) |
 
 ## Activar el cifrado (instalación nueva)

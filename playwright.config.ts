@@ -20,6 +20,7 @@ export default defineConfig({
     // Sin claves de IA (la demo debe funcionar con la pauta local) y con un Supabase ficticio: las pruebas
     // nunca tocan el proyecto real de .env.local, y e2e/chat.spec.ts simula la sesión y las respuestas.
     env: {
+      IA_PROVEEDOR: "gemini",
       ANTHROPIC_API_KEY: "",
       GEMINI_API_KEY: "",
       SUPABASE_SECRET_KEY: "",

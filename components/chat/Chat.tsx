@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 import { Historial } from "@/components/chat/Historial";
 import { Respuesta, TextoConCitas } from "@/components/chat/Respuesta";
 import { Aviso } from "@/components/ui/Aviso";
+import { AvisoGemini } from "@/components/ui/AvisoGemini";
 import { Boton, BotonEnlace } from "@/components/ui/Boton";
 import { Dialogo } from "@/components/ui/Dialogo";
 import { Esqueleto } from "@/components/ui/Esqueleto";
@@ -22,13 +23,13 @@ const EJEMPLOS = [
   "¿Cuándo es obligatoria la mediación previa en materia de familia?",
 ];
 
-export function Chat() {
+export function Chat({ modoPrueba = false }: { modoPrueba?: boolean }) {
   const modo = useModo();
   const usuarioId = useLexStore((s) => s.usuarioId);
   if (modo === null) return <Esqueleto filas={3} />;
   if (modo !== "cuenta") return <Invitacion />;
   // La clave descarta el estado en memoria si cambia el usuario.
-  return <ChatCuenta key={usuarioId} />;
+  return <ChatCuenta modoPrueba={modoPrueba} key={usuarioId} />;
 }
 
 function Invitacion() {
@@ -81,7 +82,7 @@ const VACIA: Abierta = { id: null, mensajes: [] };
 const irA = (id: string | null, reemplazar = false) =>
   window.history[reemplazar ? "replaceState" : "pushState"](null, "", id ? `/?c=${encodeURIComponent(id)}` : "/");
 
-function ChatCuenta() {
+function ChatCuenta({ modoPrueba }: { modoPrueba: boolean }) {
   const id = useSearchParams().get("c");
   const [historial, setHistorial] = useState<ResumenConversacion[] | null | "error">(null);
   const [abierta, setAbierta] = useState<Abierta>(VACIA);
@@ -238,6 +239,7 @@ function ChatCuenta() {
         </div>
         <div ref={fin} className="h-4 scroll-mb-40" />
 
+        {modoPrueba && <AvisoGemini className="mb-2" />}
         <Compositor
           valor={borrador}
           onCambio={setBorrador}

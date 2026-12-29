@@ -1,11 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { crearConversacion, guardarMensajes, leerConversacion } from "@/lib/chat/conversaciones";
 import { MAX_MENSAJES, SolicitudChat, tituloDesde } from "@/lib/chat/esquema";
 import type { Conversacion, EventoChat, Mensaje, MotivoChat } from "@/lib/chat/tipos";
 import { leerCuerpo, preparar } from "@/lib/datos/contexto";
 import { buscarDocumentos } from "@/lib/documentos/biblioteca";
-import { responderChat } from "@/lib/ia/chat";
-import { MODELO_CLAUDE_POR_DEFECTO } from "@/lib/ia/claude";
+import { obtenerResponder } from "@/lib/ia/chat-proveedor";
 import { consumirCuota } from "@/lib/ia/consumo";
 import { crearLimitador } from "@/lib/ia/limitador";
 
@@ -27,8 +25,8 @@ export async function POST(req: Request) {
   const datos = await leerCuerpo(req, SolicitudChat);
   if (datos instanceof Response) return fallo(400, "invalido");
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return fallo(503, "sin_clave");
+  const responder = await obtenerResponder();
+  if (!responder) return fallo(503, "sin_clave");
 
   const ctx = await preparar(req);
   if (ctx instanceof Response) return ctx.status === 401 ? fallo(401, "sin_sesion") : fallo(503, "sin_clave");
@@ -61,9 +59,7 @@ export async function POST(req: Request) {
         if (!cancelar.signal.aborted) control.enqueue(codificador.encode(`${JSON.stringify(e)}\n`));
       };
       try {
-        const { texto, referencias } = await responderChat(mensajes, {
-          cliente: new Anthropic({ apiKey, maxRetries: 1 }),
-          model: process.env.ANTHROPIC_MODEL || MODELO_CLAUDE_POR_DEFECTO,
+        const { texto, referencias } = await responder(mensajes, {
           buscar: (consulta, tipo) => buscarDocumentos(ctx.supabase, consulta, tipo),
           emitir,
           signal,

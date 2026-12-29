@@ -13,7 +13,7 @@ Sin las variables de Supabase, la app funciona solo en modo demo, igual que el p
 
 | Módulo | Qué hace |
 |---|---|
-| **Chat** (`/`) | Consultas jurídicas con Claude. Bajo cada respuesta muestra los documentos citados con página, fecha y PDF, con filtro por tipo y orden. Historial con búsqueda, renombrar y borrar |
+| **Chat** (`/`) | Consultas jurídicas con Claude o Gemini. Bajo cada respuesta muestra los documentos citados con página, fecha y PDF, con filtro por tipo y orden. Historial con búsqueda, renombrar y borrar |
 | **Dashboard** (`/dashboard`) | Calendario de plazos y audiencias, causas activas, plazos en 7 días, audiencias en 14 días, actividad del mes, próximos vencimientos, causas por materia y estado, actividad semanal |
 | **Causas** (`/causas`) | Expedientes con búsqueda, filtros, plazos (marcar cumplidos) y audiencias |
 | **Analizador** (`/analizar`) | Análisis con **Claude** (o Gemini) que cita solo artículos de una lista oficial; si no hay IA disponible, muestra la pauta local |
@@ -55,11 +55,12 @@ Copia `.env.example` a `.env.local`:
 | `CIFRADO_CLAVE_MAESTRA` | Para cuentas | Clave maestra (32 bytes en base64, `npm run cifrado:generar-clave`). Sin ella la API no guarda datos. **Respáldala fuera del servidor.** Ver [docs/cifrado.md](docs/cifrado.md). |
 | `CIFRADO_PROVEEDOR` | No | `local` (por defecto) u `openbao`. Con `openbao` se usan `OPENBAO_ADDR`, `OPENBAO_TOKEN`, `OPENBAO_TRANSIT_CLAVE` y `OPENBAO_TRANSIT_MOUNT`. |
 | `CIFRADO_CLAVES_ANTERIORES` | No | Solo durante una rotación de la clave maestra local. |
-| `IA_PROVEEDOR` | No | `claude` (por defecto) o `gemini`. |
-| `ANTHROPIC_API_KEY` | Para IA con Claude | Obligatoria para el chat, aunque `IA_PROVEEDOR` sea `gemini`. Clave de la [API de Claude](https://platform.claude.com/). Sin ella se usa la pauta local. |
+| `IA_PROVEEDOR` | No | `claude` (por defecto) o `gemini`; vale para el chat y el analizador. Al cambiarla hay que volver a desplegar. |
+| `ANTHROPIC_API_KEY` | Para IA con Claude | Clave de la [API de Claude](https://platform.claude.com/). Sin ella el chat no responde y el analizador usa la pauta local. |
 | `ANTHROPIC_MODEL` | No | Por defecto `claude-opus-5-5`. `claude-sonnet-5-5` cuesta la mitad. |
 | `IA_CUOTA_MENSUAL` | No | Usos de IA (preguntas del chat y análisis) por usuario y mes. Por defecto 100. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Solo con `IA_PROVEEDOR=gemini` | Proveedor alternativo. |
+| `GEMINI_API_KEY` | Solo con `IA_PROVEEDOR=gemini` | Clave de [Google AI Studio](https://aistudio.google.com/). **Solo para pruebas con casos inventados:** en el nivel gratuito Google puede usar y revisar lo enviado. La app muestra un aviso. |
+| `GEMINI_MODEL` | No | Por defecto `gemini-3.8-flash`. Cada pregunta del chat usa hasta 3 solicitudes del cupo diario; `gemini-3.5-flash-lite` suele tener un cupo mayor. |
 
 ### Biblioteca de documentos
 

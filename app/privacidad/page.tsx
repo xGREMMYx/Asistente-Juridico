@@ -1,9 +1,11 @@
 import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 import { DocumentoLegal } from "@/components/legal/DocumentoLegal";
+import { proveedorElegido } from "@/lib/ia/proveedor";
 
 export const metadata = { title: "Política de privacidad" };
 
 export default function Pagina() {
+  const gemini = proveedorElegido() === "gemini";
   return (
     <>
       <EncabezadoPagina titulo="Política de privacidad" />
@@ -36,15 +38,17 @@ export default function Pagina() {
 
         <h2>3. Inteligencia artificial</h2>
         <p>
-          Al usar el chat o solicitar un análisis con IA, tu consulta o relato, y los mensajes recientes de esa conversación, se envían a Anthropic (API de Claude) para generar la respuesta. Según sus
-          condiciones comerciales, Anthropic no usa esos datos para entrenar sus modelos. [Verificar el período de retención vigente en el
-          contrato.] Te recomendamos no incluir nombres ni RUT en las consultas ni en los relatos.
+          Al usar el chat o solicitar un análisis con IA, tu consulta o relato, y los mensajes recientes de esa conversación, se envían a{" "}
+          {gemini ? "Google (API de Gemini)" : "Anthropic (API de Claude)"} para generar la respuesta.{" "}
+          {gemini
+            ? "Durante esta etapa de prueba usamos el nivel gratuito: Google puede usar lo que envías para mejorar sus productos, y revisores humanos pueden leerlo. No ingreses datos personales ni confidenciales: usa solo casos inventados."
+            : "Según sus condiciones comerciales, Anthropic no usa esos datos para entrenar sus modelos. [Verificar el período de retención vigente en el contrato.] Te recomendamos no incluir nombres ni RUT en las consultas ni en los relatos."}
         </p>
 
         <h2>4. Encargados y transferencias internacionales</h2>
         <ul>
           <li>Supabase (base de datos y autenticación) — región [REGIÓN DEL PROYECTO].</li>
-          <li>Anthropic (chat y análisis con IA) — Estados Unidos.</li>
+          <li>{gemini ? "Google" : "Anthropic"} (chat y análisis con IA) — Estados Unidos.</li>
           <li>[Hosting de la aplicación, p. ej. Vercel] — [REGIÓN].</li>
         </ul>
         <p>[Indicar las garantías que respaldan cada transferencia internacional.]</p>

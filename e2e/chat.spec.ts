@@ -169,6 +169,18 @@ test("si la consulta falla o se detiene, se puede reintentar", async ({ page }) 
   await expect(page.getByRole("article", { name: "Respuesta" })).toBeVisible();
 });
 
+test("con Gemini se avisa que es una versión de prueba y la privacidad lo refleja", async ({ page }) => {
+  await conSesion(page);
+  const aviso = page.getByText("usa solo casos inventados. Google puede usar y revisar");
+  for (const ruta of ["/", "/analizar"]) {
+    await page.goto(ruta);
+    await expect(aviso).toBeVisible();
+  }
+  await page.goto("/privacidad");
+  await expect(page.getByText("Google (API de Gemini)")).toBeVisible();
+  await expect(page.getByText("Anthropic")).toHaveCount(0);
+});
+
 test("una conversación inexistente lo informa", async ({ page }) => {
   await conSesion(page);
   await page.goto("/?c=no-existe");
